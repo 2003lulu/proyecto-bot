@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Estudiante - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo {
+            background: #2e7d32; color: white; padding: 10px 20px;
+            border-radius: 10px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-volver-modulo:hover { background: #1b5e20; transform: translateY(-2px); }
+        .form-registro {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .form-registro .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .form-registro .form-grid { grid-template-columns: 1fr; }
+        }
+        .form-registro .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-registro .form-group label {
+            font-weight: 500;
+            color: #444;
+            font-size: 14px;
+        }
+        .form-registro .form-group label .required {
+            color: #c62828;
+        }
+        .form-registro .form-group input,
+        .form-registro .form-group select {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        .form-registro .form-group input:focus,
+        .form-registro .form-group select:focus {
+            border-color: #2e7d32;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.08);
+        }
+        .btn-registrar {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            background: #2e7d32;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-registrar:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+        .btn-registrar:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .btn-cancelar {
+            padding: 12px 32px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            background: transparent;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-cancelar:hover {
+            border-color: #999;
+            color: #333;
+        }
+        .mensaje-exito {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 12px;
+            padding: 16px;
+            color: #2e7d32;
+            display: none;
+            margin-bottom: 16px;
+        }
+        .mensaje-exito.show {
+            display: block;
+        }
+        .mensaje-exito i {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header personal-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Ing. Isaac Aquino Aquino</span>
+                <span class="user-role personal-role">Coordinador</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>👤 Registrar Nuevo Estudiante</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="form-registro">
+                <div class="mensaje-exito" id="mensaje-exito">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="mensaje-texto">Estudiante registrado exitosamente</span>
+                </div>
+
+                <form id="form-registro" onsubmit="registrarEstudiante(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Número de Control <span class="required">*</span></label>
+                            <input type="text" id="no-control" placeholder="Ej: 21620233" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre completo <span class="required">*</span></label>
+                            <input type="text" id="nombre" placeholder="Ej: Juan Pérez García" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Carrera <span class="required">*</span></label>
+                            <select id="carrera" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="ISC">Ingeniería en Sistemas Computacionales</option>
+                                <option value="IC">Ingeniería Civil</option>
+                                <option value="II">Ingeniería Industrial</option>
+                                <option value="IM">Ingeniería Mecatrónica</option>
+                                <option value="IGE">Ingeniería en Gestión Empresarial</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Semestre</label>
+                            <select id="semestre">
+                                <option value="5">5° Semestre</option>
+                                <option value="6">6° Semestre</option>
+                                <option value="7">7° Semestre</option>
+                                <option value="8">8° Semestre</option>
+                                <option value="9">9° Semestre</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Correo electrónico <span class="required">*</span></label>
+                            <input type="email" id="email" placeholder="ejemplo@tlaxiaco.tecnm.mx" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono</label>
+                            <input type="tel" id="telefono" placeholder="Ej: 9511234567">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de inicio <span class="required">*</span></label>
+                            <input type="date" id="fecha-inicio" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select id="estado">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-registrar" id="btn-registrar">
+                            <i class="fas fa-user-plus"></i> Registrar Estudiante
+                        </button>
+                        <button type="reset" class="btn-cancelar" onclick="limpiarFormulario()">
+                            <i class="fas fa-undo"></i> Limpiar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function registrarEstudiante(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-registrar');
+            const mensaje = document.getElementById('mensaje-exito');
+            const texto = document.getElementById('mensaje-texto');
+
+            // Validar campos
+            const noControl = document.getElementById('no-control').value.trim();
+            const nombre = document.getElementById('nombre').value.trim();
+            const carrera = document.getElementById('carrera').value;
+            const email = document.getElementById('email').value.trim();
+            const fechaInicio = document.getElementById('fecha-inicio').value;
+
+            if (!noControl || !nombre || !carrera || !email || !fechaInicio) {
+                alert('❌ Por favor completa todos los campos obligatorios.');
+                return;
+            }
+
+            // Simular registro
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registrando...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // Mostrar éxito
+                texto.textContent = `✅ Estudiante "${nombre}" registrado exitosamente con No. Control ${noControl}`;
+                mensaje.classList.add('show');
+                
+                btn.innerHTML = '<i class="fas fa-check"></i> Registrado';
+                btn.disabled = true;
+
+                // Limpiar después de 3 segundos
+                setTimeout(() => {
+                    limpiarFormulario();
+                    mensaje.classList.remove('show');
+                    btn.innerHTML = '<i class="fas fa-user-plus"></i> Registrar Estudiante';
+                    btn.disabled = false;
+                }, 3000);
+            }, 1500);
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('form-registro').reset();
+            document.getElementById('mensaje-exito').classList.remove('show');
+            const btn = document.getElementById('btn-registrar');
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> Registrar Estudiante';
+            btn.disabled = false;
+        }
+    </script>
+
+</body>
+</html>

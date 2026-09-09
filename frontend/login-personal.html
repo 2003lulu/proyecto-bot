@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Personal Administrativo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- ENCABEZADO INSTITUCIONAL                   -->
+    <!-- ========================================== -->
+    <header class="header-acceso">
+        <div class="header-container">
+            <div class="logo-institucional">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <div class="logo-texto">
+                    <h1>Tecnológico Nacional de México</h1>
+                    <h2>Instituto Tecnológico de Tlaxiaco</h2>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- FORMULARIO DE LOGIN - PERSONAL             -->
+    <!-- ========================================== -->
+    <main class="main-login">
+        <div class="login-container">
+            <!-- Tarjeta de login -->
+            <div class="login-card personal-login">
+                <div class="login-header">
+                    <div class="login-icono personal-icono">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h2>Acceso Personal</h2>
+                    <p>Ingresa tus credenciales para continuar</p>
+                </div>
+
+                <form class="login-form" onsubmit="return validarLoginPersonal(event)">
+                    <div class="form-group">
+                        <label for="usuario-personal">
+                            <i class="fas fa-user"></i>
+                            Usuario
+                        </label>
+                        <input type="text" id="usuario-personal" placeholder="Ej: coordinador" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-personal">
+                            <i class="fas fa-lock"></i>
+                            Contraseña
+                        </label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password-personal" placeholder="Ingresa tu contraseña" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('password-personal')">
+                                <i class="fas fa-eye" id="eye-icon-personal"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" checked>
+                            Recordarme
+                        </label>
+                        <a href="#" class="forgot-password" onclick="alert('Simulación: Enviando instrucciones de recuperación')">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn-login personal-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </button>
+
+                    <div class="login-error" id="error-personal" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="error-message-personal">Credenciales incorrectas</span>
+                    </div>
+                </form>
+
+                <div class="login-footer">
+                    <a href="index.html" class="btn-volver">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver al menú principal
+                    </a>
+                </div>
+            </div>
+
+            <!-- Credenciales de prueba -->
+            <div class="credenciales-info personal-credenciales">
+                <p><i class="fas fa-info-circle"></i> Credenciales de prueba:</p>
+                <div class="credenciales-demo">
+                    <span><strong>Usuario:</strong> coordinador</span>
+                    <span><strong>Contraseña:</strong> admin123</span>
+                </div>
+                <div class="credenciales-demo" style="margin-top: 4px;">
+                    <span><strong>Usuario:</strong> admin</span>
+                    <span><strong>Contraseña:</strong> admin123</span>
+                </div>
+                <div class="credenciales-demo" style="margin-top: 4px;">
+                    <span><strong>Usuario:</strong> isaac</span>
+                    <span><strong>Contraseña:</strong> admin123</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Función para validar login de personal
+        function validarLoginPersonal(event) {
+            event.preventDefault();
+            
+            const usuario = document.getElementById('usuario-personal').value.trim();
+            const password = document.getElementById('password-personal').value.trim();
+            const errorDiv = document.getElementById('error-personal');
+            const errorMsg = document.getElementById('error-message-personal');
+
+            // Credenciales de prueba
+            const credencialesValidas = {
+                'coordinador': 'admin123',
+                'admin': 'admin123',
+                'isaac': 'admin123'
+            };
+
+            if (usuario === '') {
+                errorMsg.textContent = 'Por favor, ingresa tu usuario';
+                errorDiv.style.display = 'flex';
+                return false;
+            }
+
+            if (password === '') {
+                errorMsg.textContent = 'Por favor, ingresa tu contraseña';
+                errorDiv.style.display = 'flex';
+                return false;
+            }
+
+            // Validar credenciales
+            if (credencialesValidas[usuario] && credencialesValidas[usuario] === password) {
+                // Simular carga
+                const btn = document.querySelector('.btn-login');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+                btn.disabled = true;
+                
+                // Guardar sesión simulada
+                sessionStorage.setItem('login_personal', 'true');
+                sessionStorage.setItem('usuario', usuario);
+                
+                setTimeout(() => {
+                    // Redirigir al panel del personal
+                    window.location.href = 'personal.html';
+                }, 1500);
+                return true;
+            } else {
+                errorMsg.textContent = 'Usuario o contraseña incorrectos';
+                errorDiv.style.display = 'flex';
+                return false;
+            }
+        }
+
+        // Función para mostrar/ocultar contraseña
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById('eye-icon-' + inputId.split('-')[1]);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // Ocultar error al escribir
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('.form-group input');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    document.getElementById('error-personal').style.display = 'none';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

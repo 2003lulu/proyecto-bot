@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartas de Liberación - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo {
+            background: #2e7d32; color: white; padding: 10px 20px;
+            border-radius: 10px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-volver-modulo:hover { background: #1b5e20; transform: translateY(-2px); }
+        .cartas-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) {
+            .cartas-actions { grid-template-columns: 1fr; }
+        }
+        .carta-tool {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .carta-tool h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .carta-tool .form-group {
+            margin-bottom: 12px;
+        }
+        .carta-tool .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 4px;
+        }
+        .carta-tool .form-group select,
+        .carta-tool .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        .carta-tool .form-group select:focus,
+        .carta-tool .form-group input:focus {
+            border-color: #2e7d32;
+            outline: none;
+        }
+        .btn-carta {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-carta.primary {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-carta.primary:hover {
+            background: #1b5e20;
+            transform: scale(1.02);
+        }
+        .btn-carta.blue {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-carta.blue:hover {
+            background: #0d47a1;
+            transform: scale(1.02);
+        }
+        .btn-carta:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .tabla-cartas {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .tabla-cartas th {
+            background: #f5f7fa;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+        }
+        .tabla-cartas td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        .tabla-cartas tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .btn-accion {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 2px;
+        }
+        .btn-accion.primary { background: #1a237e; color: white; }
+        .btn-accion.primary:hover { background: #0d47a1; }
+        .btn-accion.success { background: #2e7d32; color: white; }
+        .btn-accion.success:hover { background: #1b5e20; }
+        .badge-liberacion {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-liberacion.completado { background: #e8f5e9; color: #2e7d32; }
+        .badge-liberacion.pendiente { background: #fff3e0; color: #e65100; }
+    </style>
+</head>
+<body>
+
+    <header class="page-header personal-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Ing. Isaac Aquino Aquino</span>
+                <span class="user-role personal-role">Coordinador</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>📜 Cartas de Liberación</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="cartas-actions">
+                <div class="carta-tool">
+                    <h3>📄 Generar Carta Individual</h3>
+                    <div class="form-group">
+                        <label>Seleccionar estudiante</label>
+                        <select id="estudiante-carta">
+                            <option value="21620233">21620233 - Antonia Martínez</option>
+                            <option value="21620245">21620245 - Luis Pérez</option>
+                            <option value="21620267">21620267 - María García</option>
+                            <option value="21620289">21620289 - Carlos Sánchez</option>
+                        </select>
+                    </div>
+                    <button class="btn-carta primary" onclick="generarCartaIndividual()">
+                        <i class="fas fa-file-pdf"></i> Generar Carta
+                    </button>
+                </div>
+                <div class="carta-tool">
+                    <h3>📦 Generar en Lote</h3>
+                    <div class="form-group">
+                        <label>Seleccionar grupo</label>
+                        <select id="grupo-cartas">
+                            <option value="todos">Todos los liberados (89)</option>
+                            <option value="pendientes">Pendientes de liberación (45)</option>
+                            <option value="bimestre">Completaron este bimestre (23)</option>
+                        </select>
+                    </div>
+                    <button class="btn-carta blue" onclick="generarCartaLote()">
+                        <i class="fas fa-print"></i> Generar Lote
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de estudiantes liberados -->
+            <h3 class="section-title">📋 Estudiantes Liberados</h3>
+            <table class="tabla-cartas">
+                <thead>
+                    <tr>
+                        <th>No. Control</th>
+                        <th>Estudiante</th>
+                        <th>Fecha de liberación</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>21620267</td>
+                        <td>María García López</td>
+                        <td>05/10/2026</td>
+                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
+                        <td>
+                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de María')"><i class="fas fa-eye"></i></button>
+                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de María')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>21620291</td>
+                        <td>Ana Martínez Flores</td>
+                        <td>12/10/2026</td>
+                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
+                        <td>
+                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Ana')"><i class="fas fa-eye"></i></button>
+                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Ana')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>21620112</td>
+                        <td>Pedro Ramírez Torres</td>
+                        <td>20/09/2026</td>
+                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
+                        <td>
+                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Pedro')"><i class="fas fa-eye"></i></button>
+                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Pedro')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>21620145</td>
+                        <td>Laura Méndez Cruz</td>
+                        <td>15/08/2026</td>
+                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
+                        <td>
+                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Laura')"><i class="fas fa-eye"></i></button>
+                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Laura')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        function generarCartaIndividual() {
+            const select = document.getElementById('estudiante-carta');
+            const estudiante = select.options[select.selectedIndex].text;
+            const btn = document.querySelector('.carta-tool .btn-carta.primary');
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert(`📄 Carta de liberación generada para:\n\n✅ ${estudiante}\n\n📌 La carta está lista para descargar.`);
+                btn.innerHTML = '<i class="fas fa-file-pdf"></i> Generar Carta';
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        function generarCartaLote() {
+            const select = document.getElementById('grupo-cartas');
+            const grupo = select.options[select.selectedIndex].text;
+            const btn = document.querySelector('.carta-tool .btn-carta.blue');
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando lote...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert(`📦 Lote de cartas generado:\n\n✅ ${grupo}\n\n📌 Se han generado ${Math.floor(Math.random() * 30) + 10} cartas.`);
+                btn.innerHTML = '<i class="fas fa-print"></i> Generar Lote';
+                btn.disabled = false;
+            }, 2000);
+        }
+    </script>
+
+</body>
+</html>

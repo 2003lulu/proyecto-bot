@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generar Reportes - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo {
+            background: #2e7d32; color: white; padding: 10px 20px;
+            border-radius: 10px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-volver-modulo:hover { background: #1b5e20; transform: translateY(-2px); }
+        .reportes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .reportes-grid { grid-template-columns: 1fr; }
+        }
+        .reporte-tool {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s;
+        }
+        .reporte-tool:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .reporte-tool .tool-icon {
+            font-size: 40px;
+            color: #2e7d32;
+            margin-bottom: 12px;
+        }
+        .reporte-tool h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        .reporte-tool p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .reporte-tool .form-group {
+            margin-bottom: 12px;
+        }
+        .reporte-tool .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 4px;
+        }
+        .reporte-tool .form-group select,
+        .reporte-tool .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        .reporte-tool .form-group select:focus,
+        .reporte-tool .form-group input:focus {
+            border-color: #2e7d32;
+            outline: none;
+        }
+        .btn-generar {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .btn-generar.primary {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-generar.primary:hover {
+            background: #1b5e20;
+            transform: scale(1.02);
+        }
+        .btn-generar.blue {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-generar.blue:hover {
+            background: #0d47a1;
+            transform: scale(1.02);
+        }
+        .btn-generar.orange {
+            background: #f57c00;
+            color: white;
+        }
+        .btn-generar.orange:hover {
+            background: #e65100;
+            transform: scale(1.02);
+        }
+        .btn-generar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .progreso-generacion {
+            margin-top: 12px;
+            display: none;
+        }
+        .progreso-generacion.show {
+            display: block;
+        }
+        .progreso-generacion .bar-track {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progreso-generacion .bar-fill {
+            height: 100%;
+            background: #2e7d32;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progreso-generacion .label {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header personal-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Ing. Isaac Aquino Aquino</span>
+                <span class="user-role personal-role">Coordinador</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>📊 Generar Reportes</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="reportes-grid">
+
+                <!-- Reporte 1: Listado de estudiantes -->
+                <div class="reporte-tool">
+                    <div class="tool-icon"><i class="fas fa-users"></i></div>
+                    <h3>Listado de Estudiantes</h3>
+                    <p>Genera un listado completo de todos los estudiantes activos</p>
+                    <div class="form-group">
+                        <label>Formato de exportación</label>
+                        <select id="formato-estudiantes">
+                            <option value="excel">📊 Excel (.xlsx)</option>
+                            <option value="pdf">📄 PDF</option>
+                            <option value="csv">📋 CSV</option>
+                        </select>
+                    </div>
+                    <button class="btn-generar primary" onclick="generarReporte('Estudiantes')">
+                        <i class="fas fa-download"></i> Generar
+                    </button>
+                    <div class="progreso-generacion" id="progreso-estudiantes">
+                        <div class="bar-track"><div class="bar-fill" id="fill-estudiantes"></div></div>
+                        <div class="label" id="label-estudiantes">Generando...</div>
+                    </div>
+                </div>
+
+                <!-- Reporte 2: Reportes bimestrales -->
+                <div class="reporte-tool">
+                    <div class="tool-icon"><i class="fas fa-file-alt"></i></div>
+                    <h3>Reportes Bimestrales</h3>
+                    <p>Exporta todos los reportes entregados por periodo</p>
+                    <div class="form-group">
+                        <label>Seleccionar bimestre</label>
+                        <select id="bimestre-reportes">
+                            <option value="1">1er Bimestre</option>
+                            <option value="2">2do Bimestre</option>
+                            <option value="3">3er Bimestre</option>
+                            <option value="4">4to Bimestre</option>
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <button class="btn-generar blue" onclick="generarReporte('Reportes Bimestrales')">
+                        <i class="fas fa-download"></i> Generar
+                    </button>
+                    <div class="progreso-generacion" id="progreso-reportes">
+                        <div class="bar-track"><div class="bar-fill" id="fill-reportes"></div></div>
+                        <div class="label" id="label-reportes">Generando...</div>
+                    </div>
+                </div>
+
+                <!-- Reporte 3: Estadísticas de avance -->
+                <div class="reporte-tool">
+                    <div class="tool-icon"><i class="fas fa-chart-bar"></i></div>
+                    <h3>Estadísticas de Avance</h3>
+                    <p>Gráficas y métricas de progreso de los estudiantes</p>
+                    <div class="form-group">
+                        <label>Tipo de estadística</label>
+                        <select id="tipo-estadistica">
+                            <option value="horas">⏱️ Horas completadas</option>
+                            <option value="calificaciones">📝 Calificaciones</option>
+                            <option value="generales">📊 Generales</option>
+                        </select>
+                    </div>
+                    <button class="btn-generar orange" onclick="generarReporte('Estadísticas')">
+                        <i class="fas fa-chart-pie"></i> Generar
+                    </button>
+                    <div class="progreso-generacion" id="progreso-estadisticas">
+                        <div class="bar-track"><div class="bar-fill" id="fill-estadisticas"></div></div>
+                        <div class="label" id="label-estadisticas">Generando...</div>
+                    </div>
+                </div>
+
+                <!-- Reporte 4: Liberaciones -->
+                <div class="reporte-tool">
+                    <div class="tool-icon"><i class="fas fa-file-pdf"></i></div>
+                    <h3>Cartas de Liberación</h3>
+                    <p>Genera cartas de liberación en lote o por estudiante</p>
+                    <div class="form-group">
+                        <label>Seleccionar estudiantes</label>
+                        <select id="seleccion-liberacion">
+                            <option value="todos">Todos los liberados</option>
+                            <option value="pendientes">Pendientes de liberación</option>
+                            <option value="personalizado">Personalizado</option>
+                        </select>
+                    </div>
+                    <button class="btn-generar primary" onclick="generarReporte('Liberaciones')">
+                        <i class="fas fa-print"></i> Generar
+                    </button>
+                    <div class="progreso-generacion" id="progreso-liberaciones">
+                        <div class="bar-track"><div class="bar-fill" id="fill-liberaciones"></div></div>
+                        <div class="label" id="label-liberaciones">Generando...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function generarReporte(tipo) {
+            const idMap = {
+                'Estudiantes': 'estudiantes',
+                'Reportes Bimestrales': 'reportes',
+                'Estadísticas': 'estadisticas',
+                'Liberaciones': 'liberaciones'
+            };
+            
+            const id = idMap[tipo] || 'estudiantes';
+            const progresoDiv = document.getElementById(`progreso-${id}`);
+            const fill = document.getElementById(`fill-${id}`);
+            const label = document.getElementById(`label-${id}`);
+            
+            // Mostrar progreso
+            progresoDiv.classList.add('show');
+            let progreso = 0;
+            
+            const interval = setInterval(() => {
+                progreso += 10;
+                fill.style.width = progreso + '%';
+                label.textContent = `Generando... ${progreso}%`;
+                
+                if (progreso >= 100) {
+                    clearInterval(interval);
+                    label.textContent = `✅ ${tipo} generado exitosamente`;
+                    setTimeout(() => {
+                        progresoDiv.classList.remove('show');
+                        fill.style.width = '0%';
+                        alert(`📄 ${tipo} generado correctamente.\n\n✅ Simulación: El archivo se ha descargado.`);
+                    }, 1500);
+                }
+            }, 200);
+        }
+    </script>
+
+</body>
+</html>

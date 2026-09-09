@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo {
+            background: #2e7d32; color: white; padding: 10px 20px;
+            border-radius: 10px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-volver-modulo:hover { background: #1b5e20; transform: translateY(-2px); }
+        .notificaciones-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .notificaciones-grid { grid-template-columns: 1fr; }
+        }
+        .notif-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .notif-card h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #1a237e;
+        }
+        .notif-card .form-group {
+            margin-bottom: 14px;
+        }
+        .notif-card .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 4px;
+        }
+        .notif-card .form-group select,
+        .notif-card .form-group input,
+        .notif-card .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+        .notif-card .form-group select:focus,
+        .notif-card .form-group input:focus,
+        .notif-card .form-group textarea:focus {
+            border-color: #2e7d32;
+            outline: none;
+        }
+        .notif-card .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn-notificar {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-notificar.primary {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-notificar.primary:hover {
+            background: #1b5e20;
+            transform: scale(1.02);
+        }
+        .btn-notificar.blue {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-notificar.blue:hover {
+            background: #0d47a1;
+            transform: scale(1.02);
+        }
+        .btn-notificar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .notif-enviadas {
+            margin-top: 16px;
+        }
+        .notif-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: flex-start;
+            font-size: 14px;
+        }
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+        .notif-item .notif-icono {
+            font-size: 18px;
+            color: #2e7d32;
+            width: 30px;
+            text-align: center;
+        }
+        .notif-item .notif-info .titulo {
+            font-weight: 500;
+        }
+        .notif-item .notif-info .fecha {
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header personal-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Ing. Isaac Aquino Aquino</span>
+                <span class="user-role personal-role">Coordinador</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>🔔 Notificaciones</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="notificaciones-grid">
+                <!-- Enviar notificación -->
+                <div class="notif-card">
+                    <h3>📨 Enviar Notificación</h3>
+                    <div class="form-group">
+                        <label>Destinatarios</label>
+                        <select id="destinatarios">
+                            <option value="todos">📋 Todos los estudiantes activos</option>
+                            <option value="pendientes">⏳ Estudiantes con reportes pendientes</option>
+                            <option value="aprobados">✅ Estudiantes liberados</option>
+                            <option value="especifico">👤 Estudiante específico</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de notificación</label>
+                        <select id="tipo-notif">
+                            <option value="recordatorio">⏰ Recordatorio de entrega</option>
+                            <option value="revision">🔍 Revisión de reporte</option>
+                            <option value="liberacion">🎓 Liberación</option>
+                            <option value="general">📢 General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Asunto</label>
+                        <input type="text" id="asunto" placeholder="Ej: Recordatorio de entrega de reportes">
+                    </div>
+                    <div class="form-group">
+                        <label>Mensaje</label>
+                        <textarea id="mensaje" placeholder="Escribe el mensaje aquí..."></textarea>
+                    </div>
+                    <button class="btn-notificar primary" onclick="enviarNotificacion()">
+                        <i class="fas fa-bullhorn"></i> Enviar Notificación
+                    </button>
+                </div>
+
+                <!-- Historial de notificaciones -->
+                <div class="notif-card">
+                    <h3>📋 Historial de Notificaciones</h3>
+                    <div class="notif-enviadas">
+                        <div class="notif-item">
+                            <div class="notif-icono"><i class="fas fa-check-circle"></i></div>
+                            <div class="notif-info">
+                                <div class="titulo">📢 Recordatorio de entrega - 2do Bimestre</div>
+                                <div>Enviado a 156 estudiantes</div>
+                                <div class="fecha">📅 28 de noviembre, 2026 • 10:30 AM</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-icono"><i class="fas fa-check-circle"></i></div>
+                            <div class="notif-info">
+                                <div class="titulo">✅ Aprobación de reporte - Antonia Martínez</div>
+                                <div>Notificación individual</div>
+                                <div class="fecha">📅 15 de octubre, 2026 • 2:15 PM</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-icono"><i class="fas fa-check-circle"></i></div>
+                            <div class="notif-info">
+                                <div class="titulo">🎓 Liberación - María García</div>
+                                <div>Notificación de carta de liberación</div>
+                                <div class="fecha">📅 5 de octubre, 2026 • 11:00 AM</div>
+                            </div>
+                        </div>
+                        <div class="notif-item">
+                            <div class="notif-icono"><i class="fas fa-clock"></i></div>
+                            <div class="notif-info">
+                                <div class="titulo">⏰ Recordatorio de fecha límite - 1er Bimestre</div>
+                                <div>Enviado a 45 estudiantes pendientes</div>
+                                <div class="fecha">📅 20 de septiembre, 2026 • 9:00 AM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function enviarNotificacion() {
+            const destinatarios = document.getElementById('destinatarios').value;
+            const tipo = document.getElementById('tipo-notif').value;
+            const asunto = document.getElementById('asunto').value.trim();
+            const mensaje = document.getElementById('mensaje').value.trim();
+            const btn = document.querySelector('.btn-notificar');
+
+            if (!asunto || !mensaje) {
+                alert('❌ Por favor completa el asunto y el mensaje.');
+                return;
+            }
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            btn.disabled = true;
+
+            const nombres = {
+                'todos': 'todos los estudiantes activos (156)',
+                'pendientes': 'estudiantes con reportes pendientes (45)',
+                'aprobados': 'estudiantes liberados (89)',
+                'especifico': 'un estudiante específico'
+            };
+
+            setTimeout(() => {
+                alert(`✅ Notificación enviada exitosamente a ${nombres[destinatarios]}\n\n📌 Asunto: ${asunto}\n📌 Tipo: ${tipo}`);
+                btn.innerHTML = '<i class="fas fa-bullhorn"></i> Enviar Notificación';
+                btn.disabled = false;
+                
+                // Limpiar campos
+                document.getElementById('asunto').value = '';
+                document.getElementById('mensaje').value = '';
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>

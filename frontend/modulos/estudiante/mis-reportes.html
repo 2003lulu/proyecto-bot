@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Reportes - Estudiante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #1a237e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #0d47a1;
+            transform: translateY(-2px);
+        }
+        .reportes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .reportes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .reporte-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 5px solid #1a237e;
+        }
+        .reporte-card.completado {
+            border-left-color: #2e7d32;
+        }
+        .reporte-card.pendiente {
+            border-left-color: #f57c00;
+        }
+        .reporte-card .reporte-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .reporte-card .reporte-bimestre {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .reporte-card .reporte-estado {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .reporte-estado.aprobado {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .reporte-estado.pendiente {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .reporte-estado.revision {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+        .reporte-card .reporte-info {
+            margin: 12px 0;
+            color: #555;
+            font-size: 14px;
+        }
+        .reporte-card .reporte-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-reporte {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+        .btn-reporte.primary {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-reporte.primary:hover {
+            background: #0d47a1;
+        }
+        .btn-reporte.success {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-reporte.success:hover {
+            background: #1b5e20;
+        }
+        .btn-reporte.warning {
+            background: #f57c00;
+            color: white;
+        }
+        .btn-reporte.warning:hover {
+            background: #e65100;
+        }
+        .btn-reporte.outline {
+            background: transparent;
+            color: #1a237e;
+            border: 2px solid #1a237e;
+        }
+        .btn-reporte.outline:hover {
+            background: #1a237e;
+            color: white;
+        }
+        .file-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+        .file-upload-area:hover {
+            border-color: #1a237e;
+            background: #f8f9fa;
+        }
+        .file-upload-area input[type="file"] {
+            display: none;
+        }
+        .file-upload-label {
+            cursor: pointer;
+            color: #1a237e;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Antonia Martínez Sandoval</span>
+                <span class="user-role">Estudiante</span>
+                <span class="user-control">21620233</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>📝 Mis Reportes Bimestrales</h2>
+                <a href="../../estudiante.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="reportes-grid">
+                <!-- Bimestre 1 -->
+                <div class="reporte-card completado">
+                    <div class="reporte-header">
+                        <span class="reporte-bimestre">📘 1er Bimestre</span>
+                        <span class="reporte-estado aprobado">✅ Aprobado</span>
+                    </div>
+                    <div class="reporte-info">
+                        <p><strong>Calificación:</strong> 85/100</p>
+                        <p><strong>Fecha de entrega:</strong> 10 de octubre, 2026</p>
+                        <p><strong>Retroalimentación:</strong> Excelente trabajo, cumple con todos los requisitos.</p>
+                    </div>
+                    <div class="reporte-actions">
+                        <button class="btn-reporte primary" onclick="alert('📄 Descargando reporte del 1er Bimestre...')">
+                            <i class="fas fa-download"></i> Descargar
+                        </button>
+                        <button class="btn-reporte outline" onclick="alert('👁️ Visualizando reporte...')">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bimestre 2 -->
+                <div class="reporte-card completado">
+                    <div class="reporte-header">
+                        <span class="reporte-bimestre">📗 2do Bimestre</span>
+                        <span class="reporte-estado aprobado">✅ Aprobado</span>
+                    </div>
+                    <div class="reporte-info">
+                        <p><strong>Calificación:</strong> 70/100</p>
+                        <p><strong>Fecha de entrega:</strong> 5 de diciembre, 2026</p>
+                        <p><strong>Retroalimentación:</strong> Buen trabajo, mejorar descripción de actividades.</p>
+                    </div>
+                    <div class="reporte-actions">
+                        <button class="btn-reporte primary" onclick="alert('📄 Descargando reporte del 2do Bimestre...')">
+                            <i class="fas fa-download"></i> Descargar
+                        </button>
+                        <button class="btn-reporte outline" onclick="alert('👁️ Visualizando reporte...')">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bimestre 3 -->
+                <div class="reporte-card pendiente">
+                    <div class="reporte-header">
+                        <span class="reporte-bimestre">📙 3er Bimestre</span>
+                        <span class="reporte-estado pendiente">⏳ Pendiente</span>
+                    </div>
+                    <div class="reporte-info">
+                        <p><strong>Fecha límite:</strong> 15 de febrero, 2027</p>
+                        <p><strong>Estado:</strong> Sin entregar</p>
+                        <p><strong>Días restantes:</strong> 45 días</p>
+                    </div>
+                    <div class="reporte-actions">
+                        <button class="btn-reporte warning" onclick="document.getElementById('file-input-3').click()">
+                            <i class="fas fa-upload"></i> Subir Reporte
+                        </button>
+                        <div class="file-upload-area" style="margin-top: 4px;">
+                            <input type="file" id="file-input-3" accept=".pdf,.docx">
+                            <label for="file-input-3" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt"></i> Seleccionar archivo (PDF/DOCX)
+                            </label>
+                            <p style="font-size: 12px; color: #999; margin-top: 4px;">Máx. 10 MB</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bimestre 4 -->
+                <div class="reporte-card pendiente">
+                    <div class="reporte-header">
+                        <span class="reporte-bimestre">📕 4to Bimestre</span>
+                        <span class="reporte-estado pendiente">⏳ Pendiente</span>
+                    </div>
+                    <div class="reporte-info">
+                        <p><strong>Fecha límite:</strong> 15 de abril, 2027</p>
+                        <p><strong>Estado:</strong> Sin entregar</p>
+                        <p><strong>Días restantes:</strong> 90 días</p>
+                    </div>
+                    <div class="reporte-actions">
+                        <button class="btn-reporte warning" onclick="document.getElementById('file-input-4').click()">
+                            <i class="fas fa-upload"></i> Subir Reporte
+                        </button>
+                        <div class="file-upload-area" style="margin-top: 4px;">
+                            <input type="file" id="file-input-4" accept=".pdf,.docx">
+                            <label for="file-input-4" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt"></i> Seleccionar archivo (PDF/DOCX)
+                            </label>
+                            <p style="font-size: 12px; color: #999; margin-top: 4px;">Máx. 10 MB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Simulación de subida de archivos
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function(e) {
+                const file = this.files[0];
+                if (file) {
+                    alert(`📤 Archivo "${file.name}" seleccionado correctamente.\nTamaño: ${(file.size / 1024).toFixed(2)} KB\n\n✅ Simulación: El reporte se ha subido exitosamente.`);
+                    this.value = '';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

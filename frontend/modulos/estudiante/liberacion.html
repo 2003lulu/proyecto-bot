@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liberación - Estudiante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo {
+            background: #1a237e; color: white; padding: 10px 20px;
+            border-radius: 10px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-volver-modulo:hover { background: #0d47a1; transform: translateY(-2px); }
+        .liberacion-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        .liberacion-card .icono-grande {
+            font-size: 72px;
+            color: #1a237e;
+            margin-bottom: 16px;
+        }
+        .liberacion-card .icono-grande.completado {
+            color: #2e7d32;
+        }
+        .liberacion-card h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        .liberacion-card p {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+        .checklist {
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 15px;
+        }
+        .checklist-item .check {
+            color: #2e7d32;
+            font-size: 20px;
+        }
+        .checklist-item .uncheck {
+            color: #ccc;
+            font-size: 20px;
+        }
+        .checklist-item .pendiente {
+            color: #f57c00;
+        }
+        .btn-liberacion {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-liberacion.primary {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-liberacion.primary:hover {
+            background: #0d47a1;
+            transform: translateY(-2px);
+        }
+        .btn-liberacion.success {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-liberacion.success:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+        .btn-liberacion.disabled {
+            background: #ccc;
+            color: #888;
+            cursor: not-allowed;
+        }
+        .btn-liberacion.disabled:hover {
+            transform: none;
+        }
+        .progreso-liberacion {
+            margin: 20px 0;
+        }
+        .progreso-liberacion .bar-track {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progreso-liberacion .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a237e, #2e7d32);
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header" style="padding: 12px 32px;">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Antonia Martínez Sandoval</span>
+                <span class="user-role">Estudiante</span>
+                <span class="user-control">21620233</span>
+                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>📄 Liberación de Servicio Social</h2>
+                <a href="../../estudiante.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+            </div>
+
+            <div class="liberacion-card">
+                <div class="icono-grande">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h3>🎓 Carta de Liberación</h3>
+                <p>Completa todos los requisitos para obtener tu carta de liberación</p>
+
+                <!-- Progreso -->
+                <div class="progreso-liberacion">
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #555; margin-bottom: 4px;">
+                        <span>Progreso para liberación</span>
+                        <span>70%</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: 70%;"></div>
+                    </div>
+                </div>
+
+                <!-- Checklist -->
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <span class="check"><i class="fas fa-check-circle"></i></span>
+                        <span><strong>500 horas completadas</strong> - 350/500 hrs</span>
+                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">Faltan 150 hrs</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check"><i class="fas fa-check-circle"></i></span>
+                        <span><strong>Reportes bimestrales</strong> - 2/4 entregados</span>
+                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">Faltan 2</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check"><i class="fas fa-check-circle"></i></span>
+                        <span><strong>Calificación mínima</strong> - 77.5% de promedio</span>
+                        <span style="margin-left: auto; font-size: 13px; color: #2e7d32;">✅ Cumplido</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check"><i class="fas fa-check-circle"></i></span>
+                        <span><strong>Dictamen del coordinador</strong></span>
+                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">⏳ Pendiente</span>
+                    </div>
+                </div>
+
+                <!-- Estado actual -->
+                <div style="background: #e8eaf6; border-radius: 12px; padding: 16px; margin: 16px 0;">
+                    <p style="color: #1a237e; font-weight: 500; margin: 0;">
+                        <i class="fas fa-info-circle"></i> 
+                        Estado actual: <strong>En proceso</strong> - Te faltan 150 horas y 2 reportes
+                    </p>
+                </div>
+
+                <!-- Botones -->
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn-liberacion disabled" disabled>
+                        <i class="fas fa-file-pdf"></i> Descargar Carta (No disponible)
+                    </button>
+                    <button class="btn-liberacion primary" onclick="alert('📋 Verificando estado de liberación...\n\n✅ Estatus: En proceso\n⏳ Faltan 150 horas y 2 reportes')">
+                        <i class="fas fa-sync"></i> Verificar estado
+                    </button>
+                </div>
+
+                <div style="margin-top: 16px; font-size: 13px; color: #999;">
+                    <i class="fas fa-clock"></i> Fecha estimada de liberación: <strong>Abril 2027</strong>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

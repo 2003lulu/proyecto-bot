@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiante - Servicio Social</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- VERIFICACIÓN DE SESIÓN                     -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fromLogin = sessionStorage.getItem('login_estudiante');
+            if (!fromLogin) {
+                console.log('⚠️ Modo demo - Sin sesión activa');
+            } else {
+                console.log('✅ Sesión iniciada como estudiante');
+            }
+            mostrarFecha();
+        });
+
+        function mostrarFecha() {
+            const hoy = new Date();
+            const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
+            const fechaFormateada = hoy.toLocaleDateString('es-MX', opciones);
+            const el = document.getElementById('fecha-hoy');
+            if (el) el.textContent = fechaFormateada;
+        }
+    </script>
+
+    <!-- ENCABEZADO                                 -->
+
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <h1>Sistema de Servicio Social</h1>
+            </div>
+            <div class="header-user">
+                <span class="user-name">Antonia Martínez Sandoval</span>
+                <span class="user-role">Estudiante</span>
+                <span class="user-control">21620233</span>
+                <a href="index.html" class="btn-salir" onclick="sessionStorage.clear()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL                        -->
+
+    <main class="main-content">
+        <div class="dashboard-container">
+
+            <!-- Panel de bienvenida -->
+            <section class="welcome-panel">
+                <div class="welcome-header">
+                    <div>
+                        <h2>👋 Bienvenida, Antonia</h2>
+                        <p>Tu estatus actual: <span class="status-badge active">Activo</span></p>
+                    </div>
+                    <div class="fecha-actual">
+                        <i class="fas fa-calendar-day"></i>
+                        <span id="fecha-hoy"></span>
+                    </div>
+                </div>
+
+                <div class="progress-summary">
+                    <div class="progress-item">
+                        <label>Horas completadas</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 70%"></div>
+                        </div>
+                        <span class="progress-text">350 / 500 hrs (70%)</span>
+                    </div>
+                    <div class="progress-item">
+                        <label>Reportes entregados</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 50%"></div>
+                        </div>
+                        <span class="progress-text">2 / 4 bimestres (50%)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tarjetas de acciones - ESTUDIANTE -->
+            <section class="quick-actions">
+                <div class="action-card" onclick="window.location.href='modulos/estudiante/mis-reportes.html'">
+                    <i class="fas fa-file-alt action-icon"></i>
+                    <h3>Mis Reportes</h3>
+                    <p>Ver y subir reportes bimestrales</p>
+                    <span class="action-hint">Clic para abrir →</span>
+                </div>
+                <div class="action-card" onclick="window.location.href='modulos/estudiante/calendario.html'">
+                    <i class="fas fa-calendar-alt action-icon"></i>
+                    <h3>Calendario</h3>
+                    <p>Fechas límite y actividades</p>
+                    <span class="action-hint">Clic para abrir →</span>
+                </div>
+                <div class="action-card" onclick="window.location.href='modulos/estudiante/mi-progreso.html'">
+                    <i class="fas fa-chart-line action-icon"></i>
+                    <h3>Mi Progreso</h3>
+                    <p>Avance y calificaciones</p>
+                    <span class="action-hint">Clic para abrir →</span>
+                </div>
+                <div class="action-card" onclick="window.location.href='modulos/estudiante/liberacion.html'">
+                    <i class="fas fa-file-pdf action-icon"></i>
+                    <h3>Liberación</h3>
+                    <p>Descarga tu carta de liberación</p>
+                    <span class="action-hint">Clic para abrir →</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- WIDGET DEL BOT                             -->
+
+    <div id="bot-widget" class="bot-container">
+        <button id="bot-toggle" class="bot-toggle-btn" onclick="toggleBot()">
+            <i class="fas fa-robot"></i>
+            <span class="notification-badge">1</span>
+        </button>
+        <div id="bot-panel" class="bot-panel hidden">
+            <div class="bot-header">
+                <div class="bot-header-info">
+                    <i class="fas fa-robot bot-icon"></i>
+                    <div>
+                        <h4>Asistente de Servicio Social</h4>
+                        <p class="bot-status">● En línea</p>
+                    </div>
+                </div>
+                <button class="bot-close-btn" onclick="toggleBot()">✕</button>
+            </div>
+            <div id="bot-messages" class="bot-messages"></div>
+            <div id="bot-options" class="bot-options"></div>
+            <div class="bot-input-area">
+                <input type="text" id="bot-input" placeholder="Escribe tu pregunta..." class="bot-input">
+                <button class="bot-send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script>
+        // Redirigir eventos del bot a funciones globales
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('bot-input');
+            if (input) {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') sendMessage();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
