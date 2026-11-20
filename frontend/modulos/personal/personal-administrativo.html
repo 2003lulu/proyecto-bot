@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Administrativo - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #1b5e20;
+        }
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0 16px;
+        }
+        .miembro {
+            padding: 16px 0;
+            border-top: 1px solid #eee;
+        }
+        .miembro:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+        .miembro .resumen {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .miembro .resumen strong {
+            font-size: 16px;
+        }
+        .miembro .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ss-boton.rojo {
+            background: #c62828;
+        }
+        .ss-boton.rojo:hover {
+            background: #b71c1c;
+        }
+        .con-boton {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .con-boton input {
+            flex: 1 1 150px;
+            min-width: 0;
+        }
+        .con-boton .ss-boton {
+            flex-shrink: 0;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+        .requisitos {
+            margin: 8px 0 0;
+            padding: 0;
+            list-style: none;
+            font-size: 12px;
+            color: #888;
+        }
+        .requisitos li::before {
+            content: "○ ";
+        }
+        .requisitos li.cumple {
+            color: #2e7d32;
+        }
+        .requisitos li.cumple::before {
+            content: "✓ ";
+        }
+        .password-nueva {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fff8e1;
+            font-size: 14px;
+        }
+        .password-nueva strong {
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .password-vigente {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin: 4px 0 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f5f6fb;
+        }
+        .password-vigente code {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 15px;
+            letter-spacing: 1px;
+            background: #ffffff;
+            word-break: break-all;
+        }
+        .password-vigente small {
+            flex-basis: 100%;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>Personal Administrativo</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Atrás
+                </a>
+            </div>
+
+            <form class="ss-tarjeta" id="form-nuevo">
+                <h3>Agregar administrador</h3>
+                <div class="campos">
+                    <div class="ss-campo">
+                        <label for="nombre">Nombre completo</label>
+                        <input type="text" id="nombre" name="nombre" required maxlength="150" placeholder="Ej: María López Cruz">
+                    </div>
+                    <div class="ss-campo">
+                        <label for="ocupacion">Ocupación</label>
+                        <select id="ocupacion" name="ocupacion" required></select>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="sexo">Sexo</label>
+                        <select id="sexo" name="sexo" required aria-label="Sexo">
+                                <option value="">Seleccionar...</option>
+                                <option value="Femenino">Femenino</option>
+                                <option value="Masculino">Masculino</option>
+                            </select>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="correo">Correo electrónico</label>
+                        <input type="email" id="correo" name="correo" required maxlength="150" placeholder="ejemplo@tlaxiaco.tecnm.mx">
+                    </div>
+                    <div class="ss-campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" maxlength="20" placeholder="Ej: 9531234567" required>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="usuario">Usuario para iniciar sesión</label>
+                        <div class="con-boton">
+                            <input type="text" id="usuario" name="nombre_usuario" required minlength="4" maxlength="50"
+                                   pattern="[A-Za-z0-9._\-]{4,50}" title="De 4 a 50 letras, números, puntos o guiones, sin espacios" placeholder="Ej: JPerez.Lider">
+                            <button type="button" class="ss-boton gris" id="btn-sugerir">Sugerir</button>
+                        </div>
+                        <span class="help-text" id="ayuda-usuario">Se recomienda al escribir el nombre: inicial del nombre, primer apellido y su rol (.Lider o .Planificador).</span>
+                    </div>
+                    <div class="ss-campo" style="grid-column: 1 / -1; max-width: 640px;">
+                        <label for="password">Contraseña</label>
+                        <div class="con-boton">
+                            <input type="password" id="password" name="password" maxlength="72" autocomplete="new-password"
+                                   placeholder="Vacía: se genera una automáticamente">
+                            <button type="button" class="ss-boton gris" id="btn-ver" aria-label="Mostrar u ocultar contraseña"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="ss-boton gris" id="btn-generar">Generar segura</button>
+                        </div>
+                        <ul class="requisitos" id="requisitos">
+                            <li data-regla="largo">Al menos 10 caracteres</li>
+                            <li data-regla="mayusculas">Mayúsculas y minúsculas</li>
+                            <li data-regla="numero">Al menos un número</li>
+                            <li data-regla="simbolo">Al menos un símbolo (! # $ % ...)</li>
+                            <li data-regla="usuario">No contiene el usuario</li>
+                        </ul>
+                    </div>
+                </div>
+                <button class="ss-boton verde" id="btn-agregar">Agregar administrador</button>
+                <div class="password-nueva" id="resultado-nuevo" hidden role="status"></div>
+            </form>
+
+            <section class="ss-tarjeta">
+                <h3>Personal registrado</h3>
+                <p style="font-size: 13px; color: #777; margin-bottom: 14px;">
+                    Solo la Jefa o el Jefe del Departamento de Gestión Tecnológica y Vinculación administra el sistema y puede agregar, editar o eliminar cuentas del personal.
+                </p>
+                <div id="lista"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('administrador');
+        const formulario = document.getElementById('form-nuevo');
+        let ocupaciones = [];
+
+        const opciones = (seleccionada) => ocupaciones.map((o) =>
+            `<option value="${SS.esc(o)}"${o === seleccionada ? ' selected' : ''}>${SS.esc(o)}</option>`).join('');
+
+        const campoUsuario = document.getElementById('usuario');
+        const campoPassword = document.getElementById('password');
+        let usuarioEditado = false;
+        let esperaUsuario;
+
+        async function sugerirUsuario() {
+            const nombre = document.getElementById('nombre').value.trim();
+            if (!nombre) return;
+            const ocupacion = document.getElementById('ocupacion').value;
+            const { usuario } = await SS.api('/admin/personal/sugerir-usuario?' + new URLSearchParams({ nombre, ocupacion }));
+            if (!usuario) return;
+            campoUsuario.value = usuario;
+            usuarioEditado = false;
+            document.getElementById('ayuda-usuario').textContent = `Usuario recomendado: ${usuario} (disponible). Puedes cambiarlo.`;
+            revisarPassword();
+        }
+
+        document.getElementById('nombre').addEventListener('input', () => {
+            if (usuarioEditado) return;
+            clearTimeout(esperaUsuario);
+            esperaUsuario = setTimeout(() => sugerirUsuario().catch(() => {}), 400);
+        });
+        document.getElementById('ocupacion').addEventListener('change', () => {
+            if (!usuarioEditado) sugerirUsuario().catch(() => {});
+        });
+        campoUsuario.addEventListener('input', () => { usuarioEditado = true; revisarPassword(); });
+        document.getElementById('btn-sugerir').addEventListener('click', () =>
+            sugerirUsuario().catch((error) => SS.aviso(error.message, 'error')));
+
+        const REGLAS = {
+            largo: (p) => p.length >= 10,
+            mayusculas: (p) => /[a-z]/.test(p) && /[A-Z]/.test(p),
+            numero: (p) => /\d/.test(p),
+            simbolo: (p) => /[^A-Za-z0-9]/.test(p),
+            usuario: (p) => [campoUsuario.value, campoUsuario.value.split('.')[0]]
+                .filter((u) => u.length >= 4).every((u) => !p.toLowerCase().includes(u.toLowerCase()))
+        };
+
+        function revisarPassword() {
+            const p = campoPassword.value;
+            document.querySelectorAll('#requisitos li').forEach((li) =>
+                li.classList.toggle('cumple', !!p && REGLAS[li.dataset.regla](p)));
+        }
+
+        function generarPassword() {
+            const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '!#$%&*?@+-'];
+            const todos = grupos.join('');
+            const azar = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+            const letras = grupos.map((g) => g[azar(g.length)]);
+            while (letras.length < 14) letras.push(todos[azar(todos.length)]);
+            for (let i = letras.length - 1; i > 0; i--) {
+                const j = azar(i + 1);
+                [letras[i], letras[j]] = [letras[j], letras[i]];
+            }
+            return letras.join('');
+        }
+
+        campoPassword.addEventListener('input', revisarPassword);
+        document.getElementById('btn-generar').addEventListener('click', () => {
+            campoPassword.value = generarPassword();
+            campoPassword.type = 'text';
+            revisarPassword();
+        });
+        document.getElementById('btn-ver').addEventListener('click', () => {
+            campoPassword.type = campoPassword.type === 'password' ? 'text' : 'password';
+        });
+
+        const datosDe = (form) => ({
+            nombre: form.nombre.value,
+            ocupacion: form.ocupacion.value,
+            sexo: form.sexo.value,
+            nombre_usuario: form.nombre_usuario.value,
+            correo: form.correo.value,
+            telefono: form.telefono.value
+        });
+
+        function cajaPassword(password) {
+            if (!password || !password.valor) {
+                return `<div class="password-vigente"><strong>Contraseña:</strong> <span>No disponible</span>
+                    <small>Aparecerá la próxima vez que esta persona inicie sesión. Si la necesitas ya, usa "Asignar contraseña temporal".</small></div>`;
+            }
+            const personal = password.tipo === 'personal';
+            return `<div class="password-vigente">
+                <strong>${personal ? 'Contraseña personal' : 'Contraseña temporal'}:</strong>
+                <code data-valor="${SS.esc(password.valor)}">••••••••</code>
+                <button type="button" class="ss-boton gris" data-accion="ver-password" aria-label="Mostrar contraseña"><i class="fas fa-eye"></i></button>
+                <button type="button" class="ss-boton gris" data-accion="copiar-password">Copiar</button>
+                <small>${personal ? 'La eligió el' : 'Asignada el'} ${SS.esc(SS.fechaHora(password.asignada_en))} · No la compartas.</small>
+            </div>`;
+        }
+
+        function filaMiembro(p) {
+            const etiquetas = [
+                p.administrador_sistema ? '<span class="ss-etiqueta revision">Administrador del sistema</span>' : '',
+                p.estatus === 'activo' ? '<span class="ss-etiqueta aprobado">Activa</span>' : '<span class="ss-etiqueta inactivo">Inactiva</span>',
+                p.soy_yo ? '<span class="ss-etiqueta">Tu cuenta</span>' : ''
+            ].join('');
+            return `
+                <form class="miembro" data-id="${p.id}" data-nombre="${SS.esc(p.nombre)}">
+                    <div class="resumen"><strong>${SS.esc(p.nombre)}</strong>${etiquetas}</div>
+                    <div class="campos">
+                        <div class="ss-campo">
+                            <label>Nombre completo</label>
+                            <input type="text" name="nombre" value="${SS.esc(p.nombre)}" required maxlength="150" aria-label="Nombre completo">
+                        </div>
+                        <div class="ss-campo">
+                            <label>Ocupación</label>
+                            <select name="ocupacion" required aria-label="Ocupación">
+                                ${ocupaciones.includes(p.ocupacion) ? '' : '<option value="">Seleccionar...</option>'}
+                                ${opciones(p.ocupacion)}
+                            </select>
+                        </div>
+                        <div class="ss-campo">
+                            <label>Sexo</label>
+                            <select name="sexo" required aria-label="Sexo">
+                                <option value="">Seleccionar...</option>
+                                <option value="Femenino"${p.sexo === 'Femenino' ? ' selected' : ''}>Femenino</option>
+                                <option value="Masculino"${p.sexo === 'Masculino' ? ' selected' : ''}>Masculino</option>
+                            </select>
+                        </div>
+                        <div class="ss-campo">
+                            <label>Usuario</label>
+                            <input type="text" name="nombre_usuario" value="${SS.esc(p.nombre_usuario || '')}" required minlength="4" maxlength="50" aria-label="Usuario">
+                        </div>
+                        <div class="ss-campo">
+                            <label>Correo electrónico</label>
+                            <input type="email" name="correo" value="${SS.esc(p.correo)}" required maxlength="150" aria-label="Correo electrónico">
+                        </div>
+                        <div class="ss-campo">
+                            <label>Teléfono</label>
+                            <input type="tel" name="telefono" value="${SS.esc(p.telefono || '')}" maxlength="20" placeholder="Ej: 9531234567" required aria-label="Teléfono">
+                        </div>
+                        <div class="ss-campo">
+                            <label>Cuenta</label>
+                            <select name="estatus" aria-label="Estado de la cuenta"${p.soy_yo ? ' disabled' : ''}>
+                                <option value="activo"${p.estatus === 'activo' ? ' selected' : ''}>Activa</option>
+                                <option value="inactivo"${p.estatus === 'inactivo' ? ' selected' : ''}>Inactiva</option>
+                            </select>
+                        </div>
+                    </div>
+                    ${cajaPassword(p.password)}
+                    <div class="acciones">
+                        <button class="ss-boton" data-accion="guardar">Guardar cambios</button>
+                        ${p.soy_yo ? '' : `
+                            <button type="button" class="ss-boton naranja" data-accion="password">Asignar contraseña temporal</button>
+                            <button type="button" class="ss-boton rojo" data-accion="eliminar">Eliminar</button>`}
+                    </div>
+                    <div class="password-nueva" hidden role="status"></div>
+                </form>`;
+        }
+
+        async function cargar() {
+            const datos = await SS.api('/admin/personal');
+            ocupaciones = datos.ocupaciones;
+            const selector = document.getElementById('ocupacion');
+            if (!selector.options.length) selector.innerHTML = '<option value="">Seleccionar...</option>' + opciones('');
+            document.getElementById('lista').innerHTML = datos.personal.map(filaMiembro).join('');
+        }
+
+        const mostrarPassword = (caja, nombre, resultado) => {
+            caja.innerHTML = resultado.password_temporal
+                ? `${SS.esc(resultado.envio_mensaje)}<br>Contraseña temporal de ${SS.esc(nombre)}: <strong>${SS.esc(resultado.password_temporal)}</strong>`
+                : `${SS.esc(nombre)}: ${SS.esc(resultado.envio_mensaje)}`;
+            caja.hidden = false;
+        };
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const datos = datosDe(formulario);
+            const password = campoPassword.value;
+            if (password && Object.values(REGLAS).some((regla) => !regla(password))) {
+                return SS.aviso('La contraseña no cumple los requisitos de seguridad', 'error');
+            }
+            const resultado = await SS.conBoton(document.getElementById('btn-agregar'), () =>
+                SS.api('/admin/personal', { method: 'POST', body: { ...datos, password } }));
+            if (!resultado) return;
+            SS.aviso(resultado.message);
+            formulario.reset();
+            campoPassword.type = 'password';
+            usuarioEditado = false;
+            document.getElementById('ayuda-usuario').textContent = 'Se recomienda al escribir el nombre: inicial del nombre, primer apellido y su rol (.Lider o .Planificador).';
+            revisarPassword();
+            mostrarPassword(document.getElementById('resultado-nuevo'), datos.nombre, resultado);
+            cargar();
+        });
+
+        const lista = document.getElementById('lista');
+
+        lista.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const fila = evento.target;
+            const resultado = await SS.conBoton(fila.querySelector('[data-accion="guardar"]'), () =>
+                SS.api(`/admin/personal/${fila.dataset.id}`, {
+                    method: 'PUT',
+                    body: { ...datosDe(fila), estatus: fila.estatus.value }
+                }));
+            if (resultado) {
+                SS.aviso(resultado.message);
+                cargar();
+            }
+        });
+
+        lista.addEventListener('click', async (evento) => {
+            const boton = evento.target.closest('button[type="button"]');
+            if (!boton) return;
+            const fila = boton.closest('.miembro');
+            const nombre = fila.dataset.nombre;
+
+            if (boton.dataset.accion === 'ver-password') {
+                const codigo = boton.parentElement.querySelector('code');
+                const oculta = codigo.textContent.startsWith('•');
+                codigo.textContent = oculta ? codigo.dataset.valor : '••••••••';
+                boton.innerHTML = `<i class="fas fa-eye${oculta ? '-slash' : ''}"></i>`;
+                boton.setAttribute('aria-label', oculta ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                return;
+            }
+            if (boton.dataset.accion === 'copiar-password') {
+                try {
+                    await navigator.clipboard.writeText(boton.parentElement.querySelector('code').dataset.valor);
+                    SS.aviso('Contraseña copiada');
+                } catch {
+                    SS.aviso('No se pudo copiar; usa el ojo para verla', 'error');
+                }
+                return;
+            }
+
+            if (boton.dataset.accion === 'password') {
+                if (!confirm(`¿Asignar una contraseña temporal a ${nombre}? Se le enviará a su correo y la actual dejará de funcionar.`)) return;
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api(`/admin/personal/${fila.dataset.id}/password`, { method: 'POST' }));
+                if (resultado) {
+                    mostrarPassword(fila.querySelector('.password-nueva'), nombre, resultado);
+                    const { personal } = await SS.api('/admin/personal');
+                    const actual = personal.find((p) => String(p.id) === fila.dataset.id);
+                    if (actual) fila.querySelector('.password-vigente').outerHTML = cajaPassword(actual.password);
+                }
+            }
+
+            if (boton.dataset.accion === 'eliminar') {
+                if (!confirm(`¿Eliminar la cuenta de ${nombre}?\n\nYa no podrá iniciar sesión. Sus revisiones y avisos se conservan en el historial. Esta acción no se puede deshacer.`)) return;
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api(`/admin/personal/${fila.dataset.id}`, { method: 'DELETE' }));
+                if (resultado) {
+                    SS.aviso(resultado.message);
+                    cargar();
+                }
+            }
+        });
+
+        if (sesion) {
+            cargar().catch((error) => {
+                document.getElementById('form-nuevo').hidden = true;
+                document.getElementById('lista').innerHTML = `<div class="ss-vacio">${SS.esc(error.message)}</div>`;
+            });
+        }
+    </script>
+    <script src="/script.js"></script>
+
+</body>
+</html>

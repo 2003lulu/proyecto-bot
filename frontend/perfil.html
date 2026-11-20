@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil - Servicio Social</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .module-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #1a237e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #0d47a1;
+        }
+        .btn-volver-modulo.personal {
+            background: #2e7d32;
+        }
+        .btn-volver-modulo.personal:hover {
+            background: #1b5e20;
+        }
+        .perfil-cabecera {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .perfil-iniciales {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            background: #1a237e;
+        }
+        .perfil-iniciales img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .perfil-iniciales.personal {
+            background: #2e7d32;
+        }
+        .perfil-cabecera h3 {
+            font-size: 20px;
+            color: #1a237e;
+        }
+        .perfil-cabecera p {
+            margin-top: 2px;
+            font-size: 14px;
+            color: #666;
+        }
+        .datos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px 24px;
+        }
+        .datos-grid dt {
+            font-size: 12px;
+            font-weight: 600;
+            color: #777;
+            text-transform: uppercase;
+        }
+        .datos-grid dd {
+            font-size: 15px;
+            color: #222;
+            overflow-wrap: anywhere;
+        }
+        .password-campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>Mi perfil</h2>
+                <a href="/estudiante.html" class="btn-volver-modulo" id="btn-volver">
+                    <i class="fas fa-arrow-left"></i> Atrás
+                </a>
+            </div>
+
+            <section class="ss-tarjeta">
+                <div class="perfil-cabecera">
+                    <div class="perfil-iniciales" id="iniciales" aria-hidden="true"></div>
+                    <div>
+                        <h3 id="nombre">Cargando...</h3>
+                        <p id="subtitulo"></p>
+                    </div>
+                </div>
+                <dl class="datos-grid" id="datos"></dl>
+                <p style="margin-top: 16px; font-size: 13px; color: #777;" id="nota-datos"></p>
+            </section>
+
+            <form class="ss-tarjeta" id="form-password">
+                <h3>Cambiar contraseña</h3>
+                <div class="password-campos">
+                    <div class="ss-campo">
+                        <label for="actual">Contraseña actual</label>
+                        <input type="password" id="actual" required autocomplete="current-password">
+                    </div>
+                    <div class="ss-campo">
+                        <label for="nueva">Nueva contraseña</label>
+                        <input type="password" id="nueva" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <div class="ss-campo">
+                        <label for="confirmar">Confirmar nueva contraseña</label>
+                        <input type="password" id="confirmar" required minlength="8" autocomplete="new-password">
+                    </div>
+                </div>
+                <div id="requisitos-password"></div>
+                <p class="ss-nota" id="aviso-oficina" hidden style="margin-bottom: 14px;">
+                    La Oficina de Servicio Social podrá consultar esta contraseña en tu expediente. No uses una que ocupes en otros sitios (correo, redes sociales o banco).
+                </p>
+                <button class="ss-boton" id="btn-password">Guardar nueva contraseña</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina();
+        const dato = (etiqueta, valor) => `<div><dt>${etiqueta}</dt><dd>${SS.esc(valor ?? '—')}</dd></div>`;
+
+        function iniciales(nombre) {
+            const palabras = nombre.split(' ').filter((p) => p && !p.endsWith('.'));
+            return ((palabras[0] || '')[0] || '') + ((palabras[1] || '')[0] || '');
+        }
+
+        async function cargar() {
+            const { rol, perfil: p } = await SS.api('/perfil');
+            const esPersonal = rol === 'administrador';
+
+            document.getElementById('nombre').textContent = p.nombre;
+            document.getElementById('iniciales').textContent = iniciales(p.nombre).toUpperCase();
+            document.getElementById('iniciales').classList.toggle('personal', esPersonal);
+            if (!esPersonal && p.tiene_foto) {
+                SS.fotoDe(p.estudiante_id).then((url) => {
+                    if (url) document.getElementById('iniciales').innerHTML = `<img src="${url}" alt="Foto de ${SS.esc(p.nombre)}">`;
+                });
+            }
+
+            if (esPersonal) {
+                document.getElementById('subtitulo').textContent = p.ocupacion || 'Personal administrativo';
+                document.getElementById('datos').innerHTML =
+                    dato('Nombre', p.nombre) +
+                    dato('Ocupación', p.ocupacion) +
+                    (p.sexo ? dato('Sexo', p.sexo) : '') +
+                    dato('Usuario', p.nombre_usuario) +
+                    dato('Correo', p.correo) +
+                    dato('Teléfono', p.telefono) +
+                    dato('Cuenta creada', SS.fechaLarga(p.creado_en)) +
+                    (p.administrador_sistema ? dato('Permisos', 'Administrador del sistema') : '');
+                document.getElementById('nota-datos').innerHTML = p.administrador_sistema
+                    ? 'Puedes corregir tus datos en <a href="/modulos/personal/personal-administrativo.html">Personal administrativo</a>.'
+                    : 'Para corregir tu nombre, ocupación o correo, solicítalo a la Jefa o al Jefe del Departamento de Gestión Tecnológica y Vinculación.';
+                return;
+            }
+
+            document.getElementById('subtitulo').textContent = `${p.numero_control} · ${p.carrera}`;
+            document.getElementById('datos').innerHTML =
+                dato('Número de control', p.numero_control) +
+                dato('Carrera', p.carrera) +
+                dato('Semestre', p.semestre) +
+                (p.sexo ? dato('Sexo', p.sexo) : '') +
+                dato('Correo', p.correo) +
+                dato('Teléfono', p.telefono) +
+                dato('Periodo', p.periodo) +
+                dato('Programa', p.programa || 'Se registra con tu solicitud') +
+                dato('Dependencia', p.dependencia || 'Se registra con tu solicitud') +
+                dato('Fecha de inicio', SS.fechaLarga(p.fecha_inicio)) +
+                dato('Estado', p.estado) +
+                (p.fecha_liberacion ? dato('Fecha de liberación', SS.fechaLarga(p.fecha_liberacion)) : '') +
+                dato('Cuenta', p.estatus_cuenta === 'activo' ? 'Activa' : 'Inactiva');
+            document.getElementById('nota-datos').textContent =
+                'Si algún dato es incorrecto, solicita la corrección a la Oficina de Servicio Social.';
+        }
+
+        ['actual', 'nueva', 'confirmar'].forEach((id) => SS.agregarOjo(document.getElementById(id)));
+        const cumplePassword = SS.requisitosPassword(document.getElementById('nueva'), document.getElementById('requisitos-password'));
+
+        document.getElementById('form-password').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const nueva = document.getElementById('nueva').value;
+            if (!cumplePassword()) {
+                return SS.aviso('La nueva contraseña no cumple los requisitos', 'error');
+            }
+            if (nueva !== document.getElementById('confirmar').value) {
+                return SS.aviso('Las contraseñas nuevas no coinciden', 'error');
+            }
+            const resultado = await SS.conBoton(document.getElementById('btn-password'), () =>
+                SS.api('/perfil/password', {
+                    method: 'POST',
+                    body: { actual: document.getElementById('actual').value, nueva }
+                }));
+            if (resultado) {
+                SS.aviso(resultado.message);
+                evento.target.reset();
+            }
+        });
+
+        if (sesion) {
+            const esPersonal = sesion.rol === 'administrador';
+            const volver = document.getElementById('btn-volver');
+            volver.href = esPersonal ? '/personal.html' : '/estudiante.html';
+            volver.classList.toggle('personal', esPersonal);
+            document.getElementById('aviso-oficina').hidden = esPersonal;
+            cargar().catch((error) => SS.aviso(error.message, 'error'));
+        }
+    </script>
+    <script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud y Documentos - Estudiante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #1a237e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #0d47a1;
+        }
+        .solicitud-card {
+            border-left: 5px solid #f57c00;
+        }
+        .solicitud-card.aprobado {
+            border-left-color: #2e7d32;
+        }
+        .solicitud-card .cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .solicitud-card p {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        .pasos-firmas {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #5d4037;
+        }
+        .pasos-firmas ol {
+            margin: 6px 0 0 20px;
+        }
+        .pasos-firmas.aprobado {
+            background: #fff59d;
+            border-color: #fbc02d;
+            color: #5d4037;
+        }
+        .pasos-firmas.corregir {
+            background: #ffebee;
+            border-color: #ef9a9a;
+            color: #b71c1c;
+        }
+        .pasos-firmas.corregir .form-firmados button[type="submit"] {
+            background: #c62828;
+        }
+        .observaciones-rojo {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #ef9a9a;
+            background: #ffebee;
+            color: #b71c1c !important;
+        }
+        .pasos-firmas.enviados {
+            background: #e3f2fd;
+            border-color: #90caf9;
+            color: #0d47a1;
+        }
+        .form-firmados {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .pdf-elegidos, .pdf-subidos ul {
+            list-style: none;
+            margin: 8px 0 0;
+            padding: 0;
+            flex-basis: 100%;
+        }
+        .pdf-elegidos li, .pdf-subidos li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #e3e6ef;
+            font-size: 13px;
+            word-break: break-word;
+        }
+        .pdf-subidos {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .quitar-pdf {
+            flex-shrink: 0;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #c62828;
+            background: #fdecea;
+        }
+        .quitar-pdf:hover {
+            background: #f9d6d2;
+        }
+        .form-firmados input[type="file"] {
+            flex: 1;
+            min-width: 200px;
+        }
+        .solicitud-card .acciones {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        fieldset {
+            border: none;
+            margin-bottom: 8px;
+        }
+        legend {
+            width: 100%;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e8eaf6;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 0 18px;
+        }
+        .campo-ancho {
+            grid-column: 1 / -1;
+        }
+        .varias {
+            display: flex;
+            gap: 6px 18px;
+            flex-wrap: wrap;
+            padding: 6px 0;
+        }
+        .varias label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 400;
+            font-size: 14px;
+        }
+        .varias input {
+            width: auto;
+        }
+        .fila-actividad {
+            position: relative;
+            margin-bottom: 12px;
+            padding: 14px 14px 2px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafbff;
+        }
+        .fila-actividad h4 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #1a237e;
+        }
+        .solo-lectura {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px 18px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #f5f6fb;
+            font-size: 14px;
+        }
+        .solo-lectura span {
+            display: block;
+            font-size: 12px;
+            color: #777;
+        }
+        .instructivo {
+            margin: 4px 0 0;
+            padding: 8px 10px;
+            border-left: 3px solid #9c9ccc;
+            border-radius: 6px;
+            list-style: none;
+            font-size: 12px;
+            line-height: 1.45;
+            color: #555;
+            background: #f6f6fb;
+        }
+        .instructivo li + li {
+            margin-top: 3px;
+        }
+        .instructivo strong {
+            color: #1f3576;
+        }
+        .foto-alumno {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+        .foto-alumno p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .foto-ayuda {
+            color: #777;
+            font-size: 12px !important;
+        }
+        .foto-marco {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 150px;
+            aspect-ratio: 10 / 9;
+            overflow: hidden;
+            border: 1px solid #333;
+            color: #555;
+            font-family: 'Times New Roman', serif;
+            background: white;
+        }
+        .foto-marco img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .recorte {
+            position: relative;
+            width: min(320px, 100%);
+            aspect-ratio: 10 / 9;
+            margin: 0 auto 14px;
+            overflow: hidden;
+            border: 2px solid #1f3576;
+            background: #eee;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+        }
+        .recorte:active {
+            cursor: grabbing;
+        }
+        .recorte img {
+            position: absolute;
+            max-width: none;
+            pointer-events: none;
+        }
+        .recorte-zoom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .recorte-zoom input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2 id="titulo">Solicitud y Documentos</h2>
+                <a href="../../estudiante.html" class="btn-volver-modulo" id="btn-volver">
+                    <i class="fas fa-arrow-left"></i> Atrás
+                </a>
+            </div>
+
+            <div id="lista" style="display: flex; flex-direction: column; gap: 16px;"></div>
+
+            <form class="ss-tarjeta" id="formulario" hidden novalidate>
+                <p style="font-size: 14px; color: #555; margin-bottom: 14px;" id="instrucciones"></p>
+                <div class="ss-nota" id="observaciones" hidden style="margin-bottom: 16px;"></div>
+
+                <fieldset>
+                    <legend>Tus datos (registrados por la oficina)</legend>
+                    <div class="solo-lectura" id="datos-fijos"></div>
+                </fieldset>
+
+                <fieldset id="seccion-foto" hidden>
+                    <legend>Foto</legend>
+                    <div class="foto-alumno">
+                        <div class="foto-marco" id="foto-marco"><span>Foto</span></div>
+                        <div>
+                            <p>Se coloca en el recuadro "Foto" de la Solicitud y en el de la Carta de asignación, y será tu foto de perfil.</p>
+                            <p class="foto-ayuda">Usa una foto reciente, de frente y con fondo claro (JPG o PNG). Después podrás acomodarla al recuadro.</p>
+                            <label class="ss-boton" for="archivo-foto" id="etiqueta-foto">Subir foto</label>
+                            <input type="file" id="archivo-foto" accept="image/jpeg,image/png" hidden>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div id="secciones"></div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                    <button type="submit" class="ss-boton verde" id="btn-enviar">
+                        Generar documentos y enviar a revisión
+                    </button>
+                    <a class="ss-boton gris" href="solicitud.html">Cancelar</a>
+                </div>
+            </form>
+
+            <div class="ss-modal" id="modal-foto" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-modal-foto">
+                <div class="ss-modal-caja">
+                    <h3 id="titulo-modal-foto">Ajusta tu foto al recuadro</h3>
+                    <p>Arrastra la foto para acomodarla y usa la barra para acercarla o alejarla. Lo que se ve dentro del recuadro es lo que saldrá en tus documentos.</p>
+                    <div class="recorte" id="recorte"><img id="recorte-img" alt="Vista previa de tu foto" draggable="false"></div>
+                    <label class="recorte-zoom">Acercar
+                        <input type="range" id="recorte-zoom" min="1" max="3" step="0.01" value="1">
+                    </label>
+                    <div class="ss-modal-acciones">
+                        <button type="button" class="ss-boton gris" id="foto-cancelar">Cancelar</button>
+                        <button type="button" class="ss-boton verde" id="foto-guardar">Guardar foto</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('estudiante');
+        const actividadId = new URLSearchParams(location.search).get('actividad');
+        let campos = [];
+
+        function listaSubidos(s, grupo, nombres, titulo, quitable) {
+            if (!nombres || !nombres.length) return '';
+            return `<div class="pdf-subidos"><strong>${titulo}:</strong><ul>
+                ${nombres.map((nombre, i) => `<li>
+                    <a href="#" data-ver-firmados="${s.entrega_id}" data-grupo="${grupo}" data-indice="${i}">${SS.esc(nombre)}</a>
+                    ${quitable ? `<button type="button" class="quitar-pdf" data-quitar-pdf data-actividad="${s.actividad_id}" data-grupo="${grupo}"
+                        data-indice="${i}" data-nombre="${SS.esc(nombre)}" aria-label="Quitar ${SS.esc(nombre)}">Quitar</button>` : ''}
+                </li>`).join('')}</ul></div>`;
+        }
+
+        function formularioPdf(s, destino, textoBoton) {
+            return `<form class="form-firmados" data-actividad="${s.actividad_id}" data-destino="${destino}">
+                    <input type="file" name="archivos" accept=".pdf,application/pdf" multiple aria-label="Seleccionar documentos en PDF (máximo 6)">
+                    <button type="submit" class="ss-boton naranja">${textoBoton}</button>
+                    <ul class="pdf-elegidos"></ul>
+                </form>`;
+        }
+
+        function tarjeta(s) {
+            const enviada = !!s.entrega_id;
+            const estatus = enviada ? SS.ESTATUS[s.estatus] : { texto: 'Sin enviar', clase: '' };
+            const plazo = s.dias_restantes < 0
+                ? `<span style="color:#c62828;">venció hace ${-s.dias_restantes} día(s)</span>`
+                : `faltan ${s.dias_restantes} día(s)`;
+
+            let acciones = '';
+            if (enviada && !s.manual) {
+                acciones += `<a class="ss-boton" href="/documentos.html?entrega=${s.entrega_id}" target="_blank">
+                                Descargar documentos</a>`;
+            }
+            const corregir = s.estatus === 'con_observaciones'
+                || (s.estatus === 'pendiente_firmas' && s.ultimo_resultado === 'con_observaciones');
+
+            let llenados = '';
+            if (s.manual) {
+                const puedeSubir = !enviada || ['entregado', 'con_observaciones'].includes(s.estatus);
+                llenados = `
+                    ${listaSubidos(s, 'llenados', s.llenados, 'Documentos llenados que subiste')}
+                    ${puedeSubir ? `
+                    <div class="pasos-firmas${corregir ? ' corregir' : ''}">
+                        <strong>${s.estatus === 'con_observaciones' ? 'Corrige tus documentos y vuelve a subirlos.'
+                            : enviada ? 'Tus documentos están pendientes de revisión. Si necesitas cambiarlos, puedes volver a subirlos.'
+                            : 'Descarga los documentos, llénalos y súbelos en PDF para su revisión (solo se acepta PDF).'}</strong>
+                        ${formularioPdf(s, 'llenados', enviada ? 'Reemplazar PDF' : 'Enviar a revisión')}
+                        <small>Puedes seleccionar máximo 6 archivos PDF. Revisa la lista antes de enviar; puedes quitar el que no sea.${enviada ? ' Al reemplazar, los nuevos sustituyen a los que ya subiste.' : ''}</small>
+                    </div>` : ''}`;
+            }
+            if (s.editable && !s.manual) {
+                const texto = !enviada ? 'Llenar documentos'
+                    : s.estatus === 'con_observaciones' ? 'Corregir y reenviar' : 'Modificar datos';
+                acciones += `<a class="ss-boton ${corregir ? 'rojo' : 'naranja'}" href="solicitud.html?actividad=${s.actividad_id}">
+                                ${texto}</a>`;
+            }
+
+            let firmas = '';
+            if (['pendiente_firmas', 'firmas_entregadas'].includes(s.estatus)) {
+                const subidos = s.estatus === 'firmas_entregadas';
+                const aviso = subidos
+                    ? `<strong>Ya subiste tus documentos firmados.</strong> La oficina aprobará tu solicitud cuando también
+                       haya recibido tu documentación en físico. Si necesitas cambiar el PDF, puedes volver a subirlo.`
+                    : corregir
+                    ? '<strong>La oficina te pidió corregir tus documentos firmados.</strong> Revisa las observaciones y vuelve a subirlos en PDF.'
+                    : '<strong>Sube aquí tus documentos firmados y sellados (solo PDF).</strong>';
+                firmas = `
+                    ${!subidos && !corregir ? `<div class="pasos-firmas aprobado">${s.manual
+                        ? `<strong>Tus documentos fueron aprobados. Ya puedes ir a recolectar firma y sello. Después debes:</strong>
+                           <ol>
+                               <li>Subirlos firmados y sellados aquí en formato <strong>PDF</strong> (solo se acepta PDF).</li>
+                               <li>Entregar tus documentos físicamente en la Oficina de Servicio Social.</li>
+                           </ol>`
+                        : `<strong>Tus documentos fueron aprobados. Ahora debes:</strong>
+                           <ol>
+                               <li>Descargarlos, imprimirlos y recabar las firmas y sellos.</li>
+                               <li>Subirlos escaneados aquí en formato <strong>PDF</strong> (solo se acepta PDF).</li>
+                               <li>Pasar a dejar tu documentación a la Oficina de Servicio Social.</li>
+                           </ol>`}</div>` : ''}
+                    <div class="pasos-firmas ${corregir ? 'corregir' : 'enviados'}">
+                        ${aviso}
+                        ${listaSubidos(s, 'firmados', s.firmados, 'PDF firmados que subiste')}
+                        ${formularioPdf(s, 'firmados', subidos ? 'Reemplazar PDF' : 'Subir PDF firmados')}
+                        <small>Puedes seleccionar máximo 6 archivos PDF (uno por documento). Revisa la lista antes de subir; puedes quitar el que no sea.${subidos ? ' Al reemplazar, los nuevos sustituyen a los que ya subiste.' : ''}</small>
+                    </div>`;
+            }
+
+            return `
+                <article class="ss-tarjeta solicitud-card ${s.estatus === 'aprobado' ? 'aprobado' : ''}">
+                    <div class="cabecera">
+                        <h3 style="margin: 0;">${SS.esc(s.titulo)}</h3>
+                        <span class="ss-etiqueta ${estatus.clase}">${estatus.texto}</span>
+                    </div>
+                    ${s.descripcion ? `<p>${SS.esc(s.descripcion)}</p>` : ''}
+                    ${s.manual ? '' : `<p><strong>Documentos que se generan:</strong> ${s.documentos.map(SS.esc).join(', ')}</p>`}
+                    ${s.enlace ? `<p><strong>Enlace:</strong> <a href="${SS.esc(s.enlace)}" target="_blank" rel="noopener noreferrer">${SS.esc(s.enlace)}</a></p>` : ''}
+                    ${SS.archivosActividad(s.actividad_id, s.archivos, { titulo: s.manual ? 'Documentos para descargar' : 'Archivos de apoyo' })}
+                    <p><strong>Fecha límite:</strong> ${SS.fechaLarga(s.fecha_limite)}${s.estatus === 'aprobado' ? '' : ' — ' + plazo}</p>
+                    ${enviada ? `<p><strong>Enviado:</strong> ${SS.fechaHora(s.fecha_entrega)}${s.version > 1 ? ` · versión ${s.version}` : ''}</p>` : ''}
+                    ${s.comentarios ? `<p class="${corregir ? 'observaciones-rojo' : ''}"><strong>${corregir ? 'Observaciones' : 'Comentarios'}:</strong> ${SS.esc(s.comentarios)}</p>` : ''}
+                    ${llenados}
+                    ${firmas}
+                    <div class="acciones">${acciones}</div>
+                </article>`;
+        }
+
+        async function cargarLista() {
+            const { solicitudes } = await SS.api('/estudiante/solicitudes');
+            document.getElementById('lista').innerHTML = solicitudes.length
+                ? solicitudes.map(tarjeta).join('')
+                : '<div class="ss-tarjeta ss-vacio">La oficina aún no ha asignado documentos de solicitud para tu periodo.</div>';
+        }
+
+        document.getElementById('lista').addEventListener('submit', async (evento) => {
+            const formulario = evento.target.closest('.form-firmados');
+            if (!formulario) return;
+            evento.preventDefault();
+            const archivos = elegidosDe(formulario);
+            if (!archivos.length) return SS.aviso('Selecciona tus documentos en PDF', 'error');
+            if (archivos.length > MAXIMO_FIRMADOS) {
+                return SS.aviso(`Solo puedes subir máximo ${MAXIMO_FIRMADOS} archivos`, 'error');
+            }
+            const firmados = formulario.dataset.destino !== 'llenados';
+            if (!SS.confirmarEnvio(
+                firmados ? '¿Estás segura de enviar tus documentos firmados y sellados?' : '¿Estás segura de enviar tus documentos a revisión?',
+                `Archivos (${archivos.length}): ${archivos.map((a) => a.name).join(', ')}`)) return;
+            const envio = new FormData();
+            archivos.forEach((archivo) => envio.append('archivos', archivo));
+            const resultado = await SS.conBoton(formulario.querySelector('button'), () =>
+                SS.api(`/estudiante/solicitudes/${formulario.dataset.actividad}/${formulario.dataset.destino || 'firmados'}`, { method: 'POST', body: envio }));
+            if (resultado) {
+                elegidos.delete(claveDe(formulario));
+                SS.aviso(resultado.message);
+                cargarLista();
+            }
+        });
+        const MAXIMO_FIRMADOS = 6;
+        const elegidos = new Map();
+        const claveDe = (formulario) => `${formulario.dataset.actividad}-${formulario.dataset.destino}`;
+        const elegidosDe = (formulario) => elegidos.get(claveDe(formulario)) || [];
+
+        function pintarElegidos(formulario) {
+            formulario.querySelector('.pdf-elegidos').innerHTML = elegidosDe(formulario).map((archivo, i) => `
+                <li><span>${SS.esc(archivo.name)} <small>(${Math.max(1, Math.round(archivo.size / 1024))} KB)</small></span>
+                    <button type="button" class="quitar-pdf" data-quitar-elegido="${i}" aria-label="Quitar ${SS.esc(archivo.name)}">Quitar</button></li>`).join('');
+        }
+
+        document.getElementById('lista').addEventListener('change', (evento) => {
+            const input = evento.target.closest('.form-firmados input[type="file"]');
+            if (!input || !input.files.length) return;
+            const formulario = input.closest('.form-firmados');
+            const lista = [...elegidosDe(formulario)];
+            for (const archivo of input.files) {
+                if (!/\.pdf$/i.test(archivo.name)) {
+                    SS.aviso(`"${archivo.name}" no es PDF. Solo se aceptan documentos en formato PDF; no se permiten archivos Word ni de otro tipo.`, 'error');
+                } else if (lista.some((x) => x.name === archivo.name && x.size === archivo.size)) {
+                } else if (lista.length >= MAXIMO_FIRMADOS) {
+                    SS.aviso(`Solo puedes seleccionar máximo ${MAXIMO_FIRMADOS} archivos PDF`, 'error');
+                    break;
+                } else {
+                    lista.push(archivo);
+                }
+            }
+            elegidos.set(claveDe(formulario), lista);
+            input.value = '';
+            pintarElegidos(formulario);
+        });
+
+        document.getElementById('lista').addEventListener('click', async (evento) => {
+            const quitarElegido = evento.target.closest('[data-quitar-elegido]');
+            if (quitarElegido) {
+                const formulario = quitarElegido.closest('.form-firmados');
+                const lista = [...elegidosDe(formulario)];
+                lista.splice(Number(quitarElegido.dataset.quitarElegido), 1);
+                elegidos.set(claveDe(formulario), lista);
+                return pintarElegidos(formulario);
+            }
+            const quitarSubido = evento.target.closest('[data-quitar-pdf]');
+            if (quitarSubido) {
+                if (!confirm(`¿Quitar "${quitarSubido.dataset.nombre}"?`)) return;
+                const { actividad, grupo, indice } = quitarSubido.dataset;
+                const resultado = await SS.conBoton(quitarSubido, () =>
+                    SS.api(`/estudiante/solicitudes/${actividad}/${grupo}/${indice}`, { method: 'DELETE' }));
+                if (resultado) {
+                    SS.aviso(resultado.message);
+                    cargarLista();
+                }
+                return;
+            }
+            const enlace = evento.target.closest('[data-ver-firmados]');
+            if (!enlace) return;
+            evento.preventDefault();
+            SS.abrirArchivo(null, `/${enlace.dataset.grupo || 'firmados'}/${enlace.dataset.verFirmados}/${enlace.dataset.indice}`);
+        });
+
+        const atributos = (c) => `id="c-${c.clave}" name="${c.clave}" ${c.opcional ? '' : 'required'}`;
+
+        function control(c, valor) {
+            const v = SS.esc(valor ?? '');
+            if (c.tipo === 'parrafo') return `<textarea ${atributos(c)} maxlength="${c.maximo}">${v}</textarea>`;
+            if (c.tipo === 'numero') return `<input type="number" ${atributos(c)} min="${c.minimo}" max="${c.maximo}" value="${v}">`;
+            if (c.tipo === 'fecha') return `<input type="date" ${atributos(c)} value="${v}">`;
+            if (c.tipo === 'opcion') {
+                return `<select ${atributos(c)}><option value="">Seleccionar...</option>
+                    ${c.opciones.map((o) => `<option${o === valor ? ' selected' : ''}>${SS.esc(o)}</option>`).join('')}</select>`;
+            }
+            if (c.tipo === 'varias') {
+                const elegidas = Array.isArray(valor) ? valor : [];
+                return `<div class="varias" role="group" aria-label="${SS.esc(c.etiqueta)}">
+                    ${c.opciones.map((o) => `<label><input type="checkbox" name="${c.clave}" value="${SS.esc(o)}"${elegidas.includes(o) ? ' checked' : ''}> ${SS.esc(o)}</label>`).join('')}
+                </div>`;
+            }
+            return `<input type="text" ${atributos(c)} maxlength="${c.maximo}" value="${v}">`;
+        }
+
+        const indicaciones = (lista) => (lista && lista.length
+            ? `<ul class="instructivo">${lista.map((i) => `<li><strong>${SS.esc(i.documento)} (${i.numero}):</strong> ${SS.esc(i.texto)}</li>`).join('')}</ul>`
+            : '');
+
+        function filaActividad(c, fila = {}) {
+            return `
+                <div class="fila-actividad">
+                    <h4><span class="numero"></span>
+                        <button type="button" class="ss-boton gris" data-quitar aria-label="Quitar actividad">Quitar</button>
+                    </h4>
+                    <div class="campos">
+                        ${c.columnas.map((col) => `
+                            <div class="ss-campo${c.columnas.length === 1 ? ' campo-ancho' : ''}">
+                                <label>${SS.esc(col.etiqueta)}</label>
+                                <input type="text" data-columna="${col.clave}" maxlength="${col.maximo}" required value="${SS.esc(fila[col.clave] ?? '')}">
+                                ${indicaciones(col.instrucciones)}
+                            </div>`).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function numerarActividades() {
+            const filas = document.querySelectorAll('.fila-actividad');
+            const campo = campos.find((c) => c.tipo === 'actividades');
+            filas.forEach((fila, i) => {
+                fila.querySelector('.numero').textContent = `Actividad ${i + 1}`;
+                fila.querySelector('[data-quitar]').hidden = filas.length <= (campo ? campo.minimo : 1);
+            });
+            const agregar = document.getElementById('btn-agregar');
+            if (campo && agregar) agregar.hidden = filas.length >= campo.maximo;
+        }
+
+        function dibujarFormulario({ solicitud, documentos, valores, estudiante, instrucciones_fijas: fijas = {}, lleva_foto: llevaFoto, tiene_foto: conFoto }) {
+            pideFoto = !!llevaFoto;
+            tieneFoto = !!conFoto;
+            document.getElementById('seccion-foto').hidden = !pideFoto;
+            if (pideFoto && tieneFoto) SS.fotoDe(sesion.estudiante_id).then(mostrarFoto);
+
+            document.getElementById('titulo').textContent = '' + solicitud.titulo;
+            document.getElementById('btn-volver').href = 'solicitud.html';
+            document.getElementById('btn-volver').innerHTML = '<i class="fas fa-arrow-left"></i> Atrás';
+            document.getElementById('instrucciones').innerHTML =
+                `Captura tus datos una sola vez. Con ellos se generan: <strong>${documentos.map((d) => SS.esc(d.nombre)).join(', ')}</strong>.
+                 Después podrás imprimirlos para recabar firmas y sellos.`;
+
+            if (solicitud.estatus === 'con_observaciones' && solicitud.comentarios) {
+                const nota = document.getElementById('observaciones');
+                nota.hidden = false;
+                nota.innerHTML = `<strong>Observaciones de la oficina:</strong> ${SS.esc(solicitud.comentarios)}`;
+            }
+
+            document.getElementById('datos-fijos').innerHTML = `
+                <div><span>Nombre completo</span>${SS.esc(estudiante.nombre)}${indicaciones(fijas.nombre)}</div>
+                <div><span>No. de Control</span>${SS.esc(estudiante.numero_control)}${indicaciones(fijas.numero_control)}</div>
+                <div><span>Carrera</span>${SS.esc(estudiante.carrera)}${indicaciones(fijas.carrera)}</div>`;
+
+            const secciones = [...new Set(campos.map((c) => c.seccion))];
+            document.getElementById('secciones').innerHTML = secciones.map((seccion) => {
+                const delGrupo = campos.filter((c) => c.seccion === seccion);
+                const contenido = delGrupo.map((c) => {
+                    if (c.tipo === 'actividades') {
+                        const filas = Array.isArray(valores.actividades) ? [...valores.actividades] : [];
+                        while (filas.length < c.minimo) filas.push({});
+                        return `<div class="campo-ancho">
+                                    ${indicaciones(c.instrucciones)}
+                                    <div id="actividades">${filas.map((fila) => filaActividad(c, fila)).join('')}</div>
+                                    <button type="button" class="ss-boton" id="btn-agregar">Agregar actividad (máximo ${c.maximo})</button>
+                                </div>`;
+                    }
+                    const ancho = ['parrafo', 'varias'].includes(c.tipo) || c.maximo >= 200;
+                    return `<div class="ss-campo${ancho ? ' campo-ancho' : ''}">
+                                <label for="c-${c.clave}">${SS.esc(c.etiqueta)}${c.opcional ? '' : ' *'}</label>
+                                ${control(c, valores[c.clave])}
+                                ${c.ayuda ? `<div class="help-text">${SS.esc(c.ayuda)}</div>` : ''}
+                                ${indicaciones(c.instrucciones)}
+                            </div>`;
+                }).join('');
+                return `<fieldset><legend>${SS.esc(seccion)}</legend><div class="campos">${contenido}</div></fieldset>`;
+            }).join('');
+
+            numerarActividades();
+            document.getElementById('formulario').hidden = false;
+        }
+
+        function leerFormulario() {
+            const formulario = document.getElementById('formulario');
+            const datos = {};
+            campos.forEach((c) => {
+                if (c.tipo === 'varias') {
+                    datos[c.clave] = [...formulario.querySelectorAll(`input[name="${c.clave}"]:checked`)].map((i) => i.value);
+                } else if (c.tipo === 'actividades') {
+                    datos[c.clave] = [...document.querySelectorAll('.fila-actividad')].map((fila) => {
+                        const actividad = {};
+                        fila.querySelectorAll('[data-columna]').forEach((i) => { actividad[i.dataset.columna] = i.value.trim(); });
+                        return actividad;
+                    });
+                } else {
+                    datos[c.clave] = formulario.elements[c.clave].value.trim();
+                }
+            });
+            return datos;
+        }
+
+        async function cargarFormulario() {
+            const respuesta = await SS.api(`/estudiante/solicitudes/${encodeURIComponent(actividadId)}`);
+            if (!respuesta.solicitud.editable) {
+                SS.aviso('Estos documentos ya no se pueden modificar', 'error');
+                return cargarLista();
+            }
+            campos = respuesta.campos;
+            dibujarFormulario(respuesta);
+        }
+
+        const formulario = document.getElementById('formulario');
+
+        formulario.addEventListener('click', (evento) => {
+            const campoActividades = campos.find((c) => c.tipo === 'actividades');
+            if (evento.target.closest('#btn-agregar')) {
+                const contenedor = document.getElementById('actividades');
+                if (contenedor.children.length >= campoActividades.maximo) {
+                    return SS.aviso(`Puedes registrar máximo ${campoActividades.maximo} actividades`, 'error');
+                }
+                contenedor.insertAdjacentHTML('beforeend', filaActividad(campoActividades));
+                numerarActividades();
+                contenedor.lastElementChild.querySelector('input').focus();
+            }
+            const quitar = evento.target.closest('[data-quitar]');
+            if (quitar) {
+                quitar.closest('.fila-actividad').remove();
+                numerarActividades();
+            }
+        });
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            if (pideFoto && !tieneFoto) {
+                document.getElementById('seccion-foto').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return SS.aviso('Agrega tu foto antes de enviar los documentos', 'error');
+            }
+            if (!formulario.reportValidity()) return;
+            if (!SS.confirmarEnvio('¿Estás segura de enviar tus documentos a revisión?',
+                'Revisa que todos tus datos estén correctos. Mientras la oficina no los abra para revisar, podrás modificarlos.')) return;
+
+            const resultado = await SS.conBoton(document.getElementById('btn-enviar'), () =>
+                SS.api(`/estudiante/solicitudes/${encodeURIComponent(actividadId)}`, { method: 'POST', body: { datos: leerFormulario() } }));
+            if (resultado) {
+                window.open(`/documentos.html?entrega=${resultado.entrega_id}`, '_blank');
+                location.href = 'solicitud.html';
+            }
+        });
+
+        let pideFoto = false;
+        let tieneFoto = false;
+        const SALIDA = { ancho: 600, alto: 540 };
+        const recorte = { base: 1, zoom: 1, x: 0, y: 0, ancho: 0, alto: 0 };
+        const caja = document.getElementById('recorte');
+        const imagen = document.getElementById('recorte-img');
+        const zoom = document.getElementById('recorte-zoom');
+        const modalFoto = document.getElementById('modal-foto');
+
+        function mostrarFoto(url) {
+            if (!url) return;
+            document.getElementById('foto-marco').innerHTML = `<img src="${url}" alt="Tu foto">`;
+            document.getElementById('etiqueta-foto').textContent = 'Cambiar foto';
+        }
+
+        function pintarRecorte() {
+            const ancho = imagen.naturalWidth * recorte.base * recorte.zoom;
+            const alto = imagen.naturalHeight * recorte.base * recorte.zoom;
+            recorte.x = Math.min(0, Math.max(recorte.ancho - ancho, recorte.x));
+            recorte.y = Math.min(0, Math.max(recorte.alto - alto, recorte.y));
+            Object.assign(imagen.style, { width: `${ancho}px`, height: `${alto}px`, left: `${recorte.x}px`, top: `${recorte.y}px` });
+        }
+
+        document.getElementById('archivo-foto').addEventListener('change', (evento) => {
+            const archivo = evento.target.files[0];
+            evento.target.value = '';
+            if (!archivo) return;
+            if (!/^image\/(jpeg|png)$/.test(archivo.type)) return SS.aviso('La foto debe ser una imagen JPG o PNG', 'error');
+            imagen.onload = () => {
+                modalFoto.hidden = false;
+                recorte.ancho = caja.clientWidth;
+                recorte.alto = caja.clientHeight;
+                recorte.base = Math.max(recorte.ancho / imagen.naturalWidth, recorte.alto / imagen.naturalHeight);
+                recorte.zoom = 1;
+                zoom.value = 1;
+                recorte.x = (recorte.ancho - imagen.naturalWidth * recorte.base) / 2;
+                recorte.y = (recorte.alto - imagen.naturalHeight * recorte.base) / 2;
+                pintarRecorte();
+            };
+            imagen.onerror = () => SS.aviso('No se pudo abrir la imagen', 'error');
+            imagen.src = URL.createObjectURL(archivo);
+        });
+
+        zoom.addEventListener('input', () => {
+            const anterior = recorte.zoom;
+            recorte.zoom = Number(zoom.value);
+            const cx = recorte.ancho / 2;
+            const cy = recorte.alto / 2;
+            recorte.x = cx - (cx - recorte.x) * (recorte.zoom / anterior);
+            recorte.y = cy - (cy - recorte.y) * (recorte.zoom / anterior);
+            pintarRecorte();
+        });
+
+        let arrastre = null;
+        caja.addEventListener('pointerdown', (evento) => {
+            caja.setPointerCapture(evento.pointerId);
+            arrastre = { x: evento.clientX - recorte.x, y: evento.clientY - recorte.y };
+        });
+        caja.addEventListener('pointermove', (evento) => {
+            if (!arrastre) return;
+            recorte.x = evento.clientX - arrastre.x;
+            recorte.y = evento.clientY - arrastre.y;
+            pintarRecorte();
+        });
+        ['pointerup', 'pointercancel'].forEach((tipo) => caja.addEventListener(tipo, () => { arrastre = null; }));
+
+        document.getElementById('foto-cancelar').addEventListener('click', () => { modalFoto.hidden = true; });
+
+        document.getElementById('foto-guardar').addEventListener('click', async (evento) => {
+            const boton = evento.currentTarget;
+            const lienzo = document.createElement('canvas');
+            lienzo.width = SALIDA.ancho;
+            lienzo.height = SALIDA.alto;
+            const contexto = lienzo.getContext('2d');
+            const escala = SALIDA.ancho / recorte.ancho;
+            contexto.fillStyle = '#ffffff';
+            contexto.fillRect(0, 0, SALIDA.ancho, SALIDA.alto);
+            contexto.drawImage(imagen, recorte.x * escala, recorte.y * escala,
+                imagen.naturalWidth * recorte.base * recorte.zoom * escala, imagen.naturalHeight * recorte.base * recorte.zoom * escala);
+            const blob = await new Promise((listo) => lienzo.toBlob(listo, 'image/jpeg', 0.9));
+
+            const datos = new FormData();
+            datos.append('archivo', blob, 'foto.jpg');
+            const resultado = await SS.conBoton(boton, () => SS.api('/estudiante/foto', { method: 'POST', body: datos }));
+            if (!resultado) return;
+            tieneFoto = true;
+            mostrarFoto(URL.createObjectURL(blob));
+            modalFoto.hidden = true;
+            SS.aviso(resultado.message);
+        });
+
+        if (sesion) {
+            (actividadId ? cargarFormulario() : cargarLista()).catch((error) => SS.aviso(error.message, 'error'));
+        }
+    </script>
+    <script src="/script.js"></script>
+
+</body>
+</html>

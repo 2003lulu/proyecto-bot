@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #1b5e20;
+        }
+        .datos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px 24px;
+        }
+        .datos-grid dt {
+            font-size: 12px;
+            font-weight: 600;
+            color: #777;
+            text-transform: uppercase;
+        }
+        .datos-grid dd {
+            font-size: 15px;
+            color: #222;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>Expediente del Estudiante</h2>
+                <a href="../../personal.html" class="btn-volver-modulo">
+                    <i class="fas fa-arrow-left"></i> Atrás
+                </a>
+            </div>
+
+            <section class="ss-tarjeta">
+                <div class="cabecera-alumno">
+                    <img class="foto-expediente" id="foto-expediente" alt="" hidden>
+                    <h3 id="nombre">Cargando...</h3>
+                </div>
+                <dl class="datos-grid" id="datos"></dl>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;" id="acciones"></div>
+                <div class="ss-nota" id="password-temporal" hidden style="margin-top: 14px;" role="status"></div>
+                <div class="password-vigente" id="password-vigente"></div>
+            </section>
+
+            <section>
+                <h3 class="section-title">Entregas</h3>
+                <div class="ss-tabla-contenedor">
+                    <table class="ss-tabla">
+                        <thead>
+                            <tr><th>Actividad</th><th>Fecha límite</th><th>Entregado</th><th>Horas</th><th>Estatus</th><th>Documento</th></tr>
+                        </thead>
+                        <tbody id="entregas"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h3 class="section-title">Historial de revisiones</h3>
+                <div class="ss-tabla-contenedor">
+                    <table class="ss-tabla">
+                        <thead>
+                            <tr><th>Fecha</th><th>Reporte</th><th>Resultado</th><th>Comentarios</th><th>Revisó</th></tr>
+                        </thead>
+                        <tbody id="revisiones"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <style>
+        .password-vigente {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f5f6fb;
+        }
+        .password-vigente code {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 16px;
+            letter-spacing: 1px;
+            background: #ffffff;
+        }
+        .password-vigente small {
+            flex-basis: 100%;
+            color: #777;
+        }
+    </style>
+
+    <style>
+        .cabecera-alumno {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+        .foto-expediente {
+            width: 100px;
+            aspect-ratio: 10 / 9;
+            border: 1px solid #333;
+            object-fit: cover;
+        }
+    </style>
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('administrador');
+        const id = new URLSearchParams(location.search).get('id');
+
+        const dato = (etiqueta, valor) => `<div><dt>${etiqueta}</dt><dd>${SS.esc(valor ?? '—')}</dd></div>`;
+
+        function mostrarTemporal(temporal) {
+            const caja = document.getElementById('password-vigente');
+            if (!temporal || !temporal.valor) {
+                caja.innerHTML = '<strong>Contraseña:</strong> <span>No registrada</span>' +
+                    '<small>Aparece cuando la oficina asigna una contraseña temporal o cuando el estudiante cambia la suya.</small>';
+                return;
+            }
+            const personal = temporal.tipo === 'personal';
+            caja.innerHTML = `<strong>${personal ? 'Contraseña personal' : 'Contraseña temporal'}:</strong>
+                <code id="valor-temporal" data-valor="${SS.esc(temporal.valor)}">••••••••</code>
+                <button type="button" class="ss-boton gris" id="ver-temporal" aria-label="Mostrar contraseña"><i class="fas fa-eye"></i></button>
+                <button type="button" class="ss-boton gris" id="copiar-temporal">Copiar</button>
+                <small>${personal ? 'Elegida por el estudiante el' : 'Asignada el'} ${SS.esc(SS.fechaHora(temporal.asignada_en))} · No la compartas con nadie más que el estudiante.</small>`;
+        }
+
+        document.getElementById('password-vigente').addEventListener('click', async (evento) => {
+            const codigo = document.getElementById('valor-temporal');
+            if (!codigo) return;
+            const boton = evento.target.closest('button');
+            if (!boton) return;
+            if (boton.id === 'ver-temporal') {
+                const oculta = codigo.textContent.startsWith('•');
+                codigo.textContent = oculta ? codigo.dataset.valor : '••••••••';
+                boton.innerHTML = `<i class="fas fa-eye${oculta ? '-slash' : ''}"></i>`;
+                boton.setAttribute('aria-label', oculta ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            }
+            if (boton.id === 'copiar-temporal') {
+                try {
+                    await navigator.clipboard.writeText(codigo.dataset.valor);
+                    SS.aviso('Contraseña copiada');
+                } catch {
+                    SS.aviso('No se pudo copiar; usa el ojo para verla', 'error');
+                }
+            }
+        });
+
+        async function cargar() {
+            const { estudiante: e, password_temporal: temporal, bimestres, solicitudes, revisiones, liberacion } =
+                await SS.api(`/admin/estudiantes/${encodeURIComponent(id)}`);
+            mostrarTemporal(temporal);
+            document.title = `Expediente de ${e.nombre}`;
+            document.getElementById('nombre').textContent = `${e.nombre} · ${e.numero_control}`;
+            if (e.tiene_foto) {
+                SS.fotoDe(e.id).then((url) => {
+                    const foto = document.getElementById('foto-expediente');
+                    if (!url) return;
+                    foto.src = url;
+                    foto.alt = `Foto de ${e.nombre}`;
+                    foto.hidden = false;
+                });
+            }
+
+            document.getElementById('datos').innerHTML =
+                dato('Carrera', e.carrera) +
+                dato('Semestre', e.semestre) +
+                dato('Sexo', e.sexo) +
+                dato('Correo', e.correo) +
+                dato('Teléfono', e.telefono) +
+                dato('Periodo', e.periodo) +
+                dato('Programa', e.programa) +
+                dato('Dependencia', e.dependencia) +
+                dato('Fecha de inicio', SS.fechaLarga(e.fecha_inicio)) +
+                dato('Horas aprobadas', `${e.horas_acumuladas} / ${e.horas_requeridas}`) +
+                dato('Reportes aprobados', `${liberacion.reportes_aprobados} / ${liberacion.reportes_totales}`) +
+                dato('Estado', e.estado);
+
+            let acciones = '';
+            acciones += '<button class="ss-boton" data-password>Asignar contraseña temporal</button>';
+            if (e.estado === 'Activo') acciones += '<button class="ss-boton gris" data-estado="Inactivo">Desactivar estudiante</button>';
+            if (e.estado === 'Inactivo') acciones += '<button class="ss-boton verde" data-estado="Activo">Reactivar estudiante</button>';
+            if (e.estado === 'Liberado') acciones += '<a class="ss-boton verde" href="cartas-liberacion.html">Ir a Constancia de Terminación</a>';
+            if (liberacion.elegible && e.estado === 'Activo') acciones += '<a class="ss-boton verde" href="cartas-liberacion.html">Cumple requisitos: ir a liberación</a>';
+            document.getElementById('acciones').innerHTML = acciones;
+
+            const entregables = [...solicitudes, ...bimestres];
+            document.getElementById('entregas').innerHTML = entregables.length
+                ? entregables.map((b) => {
+                    const esSolicitud = solicitudes.includes(b);
+                    const estatus = b.entrega_id
+                        ? `<span class="ss-etiqueta ${SS.ESTATUS[b.estatus].clase}">${SS.ESTATUS[b.estatus].texto}</span>`
+                        : `<span class="ss-etiqueta ${b.dias_restantes < 0 ? 'vencido' : 'inactivo'}">${b.dias_restantes < 0 ? 'Vencido sin entregar' : 'Sin entregar'}</span>`;
+                    return `
+                        <tr>
+                            <td>${SS.esc(b.titulo)}</td>
+                            <td>${SS.fechaCorta(b.fecha_limite)}</td>
+                            <td>${b.entrega_id ? SS.fechaCorta(b.fecha_entrega) + (b.extemporanea ? ' (extemporáneo)' : '') : '—'}</td>
+                            <td>${b.horas_reportadas ?? '—'}</td>
+                            <td>${estatus}</td>
+                            <td>${!b.entrega_id ? '—' : esSolicitud
+                                ? `<a class="ss-boton" href="/documentos.html?entrega=${b.entrega_id}" target="_blank">Ver documentos</a>`
+                                : `<button class="ss-boton" data-ver="${b.entrega_id}">${SS.esc(b.archivo_nombre)}</button>`}</td>
+                        </tr>`;
+                }).join('')
+                : '<tr><td colspan="6" class="ss-vacio">El periodo no tiene actividades asignadas.</td></tr>';
+
+            document.getElementById('revisiones').innerHTML = revisiones.length
+                ? revisiones.map((r) => `
+                    <tr>
+                        <td>${SS.fechaHora(r.fecha)}</td>
+                        <td>${SS.esc(r.actividad)}</td>
+                        <td><span class="ss-etiqueta ${r.resultado === 'aprobado' ? 'aprobado' : ''}">${r.resultado === 'aprobado' ? 'Aprobado' : 'Con observaciones'}</span></td>
+                        <td>${SS.esc(r.comentarios || '—')}</td>
+                        <td>${SS.esc(r.revisor)}</td>
+                    </tr>`).join('')
+                : '<tr><td colspan="5" class="ss-vacio">Aún no hay revisiones.</td></tr>';
+        }
+
+        document.getElementById('entregas').addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-ver]');
+            if (boton) SS.abrirArchivo(boton.dataset.ver).then(cargar);
+        });
+
+        document.getElementById('acciones').addEventListener('click', async (evento) => {
+            const restablecer = evento.target.closest('[data-password]');
+            if (restablecer) {
+                if (!confirm('¿Asignar una contraseña temporal a este estudiante? Se le enviará a su correo y teléfono, y la actual dejará de funcionar.')) return;
+                const resultado = await SS.conBoton(restablecer, () =>
+                    SS.api(`/admin/estudiantes/${encodeURIComponent(id)}/password`, { method: 'POST' }));
+                if (resultado) {
+                    document.getElementById('password-temporal').textContent = resultado.envio_mensaje;
+                    document.getElementById('password-temporal').hidden = false;
+                    cargar().catch((error) => SS.aviso(error.message, 'error'));
+                }
+                return;
+            }
+            const boton = evento.target.closest('[data-estado]');
+            if (!boton) return;
+            const estado = boton.dataset.estado;
+            if (estado === 'Inactivo' && !confirm('¿Desactivar a este estudiante? No podrá iniciar sesión hasta que lo reactives.')) return;
+
+            const resultado = await SS.conBoton(boton, () =>
+                SS.api(`/admin/estudiantes/${encodeURIComponent(id)}`, { method: 'PUT', body: { estado } }));
+            if (resultado) {
+                SS.aviso(resultado.message);
+                cargar();
+            }
+        });
+
+        if (sesion) {
+            cargar().catch((error) => {
+                document.getElementById('nombre').textContent = error.message;
+            });
+        }
+    </script>
+    <script src="/script.js"></script>
+
+</body>
+</html>

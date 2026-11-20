@@ -163,144 +163,439 @@
             color: #1a237e;
             font-weight: 500;
         }
+        .pasos-firmas {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #5d4037;
+        }
+        .pasos-firmas ol {
+            margin: 6px 0 0 20px;
+        }
+        .pasos-firmas.aprobado {
+            background: #fff59d;
+            border-color: #fbc02d;
+            color: #5d4037;
+        }
+        .pasos-firmas.corregir {
+            background: #ffebee;
+            border-color: #ef9a9a;
+            color: #b71c1c;
+        }
+        .pasos-firmas.corregir .form-firmados button[type="submit"] {
+            background: #c62828;
+        }
+        .observaciones-rojo {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #ef9a9a;
+            background: #ffebee;
+            color: #b71c1c !important;
+        }
+        .pasos-firmas.enviados {
+            background: #e3f2fd;
+            border-color: #90caf9;
+            color: #0d47a1;
+        }
+        .form-firmados {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .pdf-elegidos, .pdf-subidos ul {
+            list-style: none;
+            margin: 8px 0 0;
+            padding: 0;
+            flex-basis: 100%;
+        }
+        .pdf-elegidos li, .pdf-subidos li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #e3e6ef;
+            font-size: 13px;
+            word-break: break-word;
+        }
+        .pdf-subidos {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .quitar-pdf {
+            flex-shrink: 0;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #c62828;
+            background: #fdecea;
+        }
+        .quitar-pdf:hover {
+            background: #f9d6d2;
+        }
+        .form-firmados input[type="file"] {
+            flex: 1;
+            min-width: 200px;
+        }
+        .numero-reporte {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            color: #1a237e;
+        }
+        .periodo-reporte {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 10px 0;
+            padding: 10px 14px;
+            border-left: 4px solid #1a237e;
+            border-radius: 8px;
+            background: #f3f5fc;
+            font-size: 14px;
+            color: #1f2937;
+        }
+        .periodo-reporte small {
+            color: #555;
+        }
+        .periodo-texto {
+            font-weight: 600;
+        }
+        .fecha-inicio-solicitud {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #c5cae9;
+            background: #ffffff;
+            font-size: 14px;
+        }
+        .fecha-inicio-solicitud[hidden] {
+            display: none;
+        }
+        .fecha-inicio-solicitud input {
+            max-width: 220px;
+            padding: 8px 12px;
+            border: 1px solid #ccd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .fecha-inicio-solicitud small {
+            color: #666;
+        }
+        .captura-periodo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-basis: 100%;
+        }
+        .captura-periodo .ss-campo {
+            margin: 0;
+        }
+        .tope-horas {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #555;
+        }
     </style>
 </head>
 <body>
 
-    <header class="page-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Antonia Martínez Sandoval</span>
-                <span class="user-role">Estudiante</span>
-                <span class="user-control">21620233</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📝 Mis Reportes Bimestrales</h2>
+                <h2>Mis Reportes Bimestrales</h2>
                 <a href="../../estudiante.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
-            <div class="reportes-grid">
-                <!-- Bimestre 1 -->
-                <div class="reporte-card completado">
-                    <div class="reporte-header">
-                        <span class="reporte-bimestre">📘 1er Bimestre</span>
-                        <span class="reporte-estado aprobado">✅ Aprobado</span>
-                    </div>
-                    <div class="reporte-info">
-                        <p><strong>Calificación:</strong> 85/100</p>
-                        <p><strong>Fecha de entrega:</strong> 10 de octubre, 2026</p>
-                        <p><strong>Retroalimentación:</strong> Excelente trabajo, cumple con todos los requisitos.</p>
-                    </div>
-                    <div class="reporte-actions">
-                        <button class="btn-reporte primary" onclick="alert('📄 Descargando reporte del 1er Bimestre...')">
-                            <i class="fas fa-download"></i> Descargar
-                        </button>
-                        <button class="btn-reporte outline" onclick="alert('👁️ Visualizando reporte...')">
-                            <i class="fas fa-eye"></i> Ver
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Bimestre 2 -->
-                <div class="reporte-card completado">
-                    <div class="reporte-header">
-                        <span class="reporte-bimestre">📗 2do Bimestre</span>
-                        <span class="reporte-estado aprobado">✅ Aprobado</span>
-                    </div>
-                    <div class="reporte-info">
-                        <p><strong>Calificación:</strong> 70/100</p>
-                        <p><strong>Fecha de entrega:</strong> 5 de diciembre, 2026</p>
-                        <p><strong>Retroalimentación:</strong> Buen trabajo, mejorar descripción de actividades.</p>
-                    </div>
-                    <div class="reporte-actions">
-                        <button class="btn-reporte primary" onclick="alert('📄 Descargando reporte del 2do Bimestre...')">
-                            <i class="fas fa-download"></i> Descargar
-                        </button>
-                        <button class="btn-reporte outline" onclick="alert('👁️ Visualizando reporte...')">
-                            <i class="fas fa-eye"></i> Ver
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Bimestre 3 -->
-                <div class="reporte-card pendiente">
-                    <div class="reporte-header">
-                        <span class="reporte-bimestre">📙 3er Bimestre</span>
-                        <span class="reporte-estado pendiente">⏳ Pendiente</span>
-                    </div>
-                    <div class="reporte-info">
-                        <p><strong>Fecha límite:</strong> 15 de febrero, 2027</p>
-                        <p><strong>Estado:</strong> Sin entregar</p>
-                        <p><strong>Días restantes:</strong> 45 días</p>
-                    </div>
-                    <div class="reporte-actions">
-                        <button class="btn-reporte warning" onclick="document.getElementById('file-input-3').click()">
-                            <i class="fas fa-upload"></i> Subir Reporte
-                        </button>
-                        <div class="file-upload-area" style="margin-top: 4px;">
-                            <input type="file" id="file-input-3" accept=".pdf,.docx">
-                            <label for="file-input-3" class="file-upload-label">
-                                <i class="fas fa-cloud-upload-alt"></i> Seleccionar archivo (PDF/DOCX)
-                            </label>
-                            <p style="font-size: 12px; color: #999; margin-top: 4px;">Máx. 10 MB</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bimestre 4 -->
-                <div class="reporte-card pendiente">
-                    <div class="reporte-header">
-                        <span class="reporte-bimestre">📕 4to Bimestre</span>
-                        <span class="reporte-estado pendiente">⏳ Pendiente</span>
-                    </div>
-                    <div class="reporte-info">
-                        <p><strong>Fecha límite:</strong> 15 de abril, 2027</p>
-                        <p><strong>Estado:</strong> Sin entregar</p>
-                        <p><strong>Días restantes:</strong> 90 días</p>
-                    </div>
-                    <div class="reporte-actions">
-                        <button class="btn-reporte warning" onclick="document.getElementById('file-input-4').click()">
-                            <i class="fas fa-upload"></i> Subir Reporte
-                        </button>
-                        <div class="file-upload-area" style="margin-top: 4px;">
-                            <input type="file" id="file-input-4" accept=".pdf,.docx">
-                            <label for="file-input-4" class="file-upload-label">
-                                <i class="fas fa-cloud-upload-alt"></i> Seleccionar archivo (PDF/DOCX)
-                            </label>
-                            <p style="font-size: 12px; color: #999; margin-top: 4px;">Máx. 10 MB</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="reportes-grid" id="reportes">
+                <div class="ss-vacio">Cargando reportes...</div>
             </div>
         </div>
     </main>
 
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
     <script>
-        // Simulación de subida de archivos
-        document.querySelectorAll('input[type="file"]').forEach(input => {
-            input.addEventListener('change', function(e) {
-                const file = this.files[0];
-                if (file) {
-                    alert(`📤 Archivo "${file.name}" seleccionado correctamente.\nTamaño: ${(file.size / 1024).toFixed(2)} KB\n\n✅ Simulación: El reporte se ha subido exitosamente.`);
-                    this.value = '';
+        const sesion = SS.iniciarPagina('estudiante');
+        let tamanoMaximoMb = 10;
+        let puedeEntregar = true;
+        let horasRequeridas = 500;
+
+        function plazo(b) {
+            if (b.dias_restantes < 0) return `<span style="color:#c62828;">Venció hace ${-b.dias_restantes} día(s)</span>`;
+            if (b.dias_restantes === 0) return '<span style="color:#e65100;">Vence hoy</span>';
+            return `${b.dias_restantes} día(s) restantes`;
+        }
+
+        const MAXIMO_PDF = 6;
+        const ORDINALES = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo', 'Undécimo', 'Duodécimo'];
+
+        function listaSubidos(b, grupo, nombres, titulo) {
+            if (!nombres || !nombres.length) return '';
+            return `<div class="pdf-subidos"><strong>${titulo}:</strong><ul>
+                ${nombres.map((nombre, i) => `<li>
+                    <a href="#" data-ver-pdf="${b.entrega_id}" data-grupo="${grupo}" data-indice="${i}">${SS.esc(nombre)}</a>
+                </li>`).join('')}</ul></div>`;
+        }
+
+        function formularioPdf(b, destino, textoBoton) {
+            return `<form class="form-firmados" data-actividad="${b.actividad_id}" data-destino="${destino}">
+                    ${destino === 'llenados' ? `<div class="ss-campo" style="flex-basis: 100%; margin: 0;">
+                        <label for="horas-${b.actividad_id}">Horas que cubre este reporte</label>
+                        <input type="number" id="horas-${b.actividad_id}" name="horas" min="1" required data-maximo="${b.horas_disponibles ?? horasRequeridas}"
+                               value="${b.horas_reportadas || ''}" placeholder="Ej: 125" style="max-width: 200px;">
+                        <small class="tope-horas">Puedes registrar máximo <strong>${b.horas_disponibles ?? horasRequeridas}</strong> hora(s) en este reporte (el máximo acumulado es de ${horasRequeridas} horas).</small>
+                    </div>` : ''}
+                    <input type="file" name="archivos" accept=".pdf,application/pdf" multiple aria-label="Seleccionar documentos en PDF (máximo 6)">
+                    <button type="submit" class="ss-boton naranja">${textoBoton}</button>
+                    <ul class="pdf-elegidos"></ul>
+                </form>`;
+        }
+
+        const dosCifras = (n) => String(n).padStart(2, '0');
+        const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        function textoPeriodo(inicio, fin) {
+            const partes = (iso) => { const [a, m, d] = iso.split('-').map(Number); return `_${d}_ mes _${MESES[m - 1]}_ año _${a}_`; };
+            return `Del día: ${partes(inicio)}; al día: ${partes(fin)}`;
+        }
+        function periodoReporte(b) {
+            if (!b.numero_reporte) return '';
+            const p = b.periodo || {};
+            const cuerpo = p.inicio && p.fin
+                ? `<span class="periodo-texto">${textoPeriodo(p.inicio, p.fin)}</span>`
+                : p.captura
+                    ? (b.numero_reporte === 1 ? '<em>Ingresa arriba la Fecha de Inicio de tu Solicitud de Servicio Social para ver cómo llenarlo.</em>'
+                        : '<em>Ingresa la Fecha de Inicio de tu Solicitud de Servicio Social en tu primer reporte para ver cómo llenarlo.</em>')
+                    : '<em>Se calculará cuando entregues el reporte anterior.</em>';
+            return `<div class="periodo-reporte">
+                    <small>Así debes llenarlo en tu reporte:</small>
+                    <strong>Reporte No. ${dosCifras(b.numero_reporte)}</strong>
+                    <span>Periodo Reportado:</span>
+                    ${cuerpo}
+                </div>`;
+        }
+
+        function dosMesesDespues(iso) {
+            const [a, m, d] = iso.split('-').map(Number);
+            const ultimo = new Date(Date.UTC(a, m + 2, 0)).getUTCDate();
+            return new Date(Date.UTC(a, m + 1, Math.min(d, ultimo))).toISOString().slice(0, 10);
+        }
+
+        let inicioReportes = { manual: false, fecha: null };
+        function cajaFechaInicio() {
+            return `<div class="fecha-inicio-solicitud">
+                    <label for="fecha-inicio-solicitud">Ingresa la <strong>Fecha de Inicio</strong> que ingresaste en la <strong>SOLICITUD DE SERVICIO SOCIAL</strong></label>
+                    <input type="date" id="fecha-inicio-solicitud" min="2000-01-01" max="2099-12-31" value="${inicioReportes.fecha || ''}">
+                    <small>Con esta fecha te mostramos cómo llenar el número de reporte y el periodo reportado de cada reporte.</small>
+                </div>`;
+        }
+
+        function tarjeta(b) {
+            const entregado = !!b.entrega_id;
+            const estatus = entregado ? SS.ESTATUS[b.estatus] : { texto: 'Sin entregar', clase: 'pendiente' };
+            const completado = b.estatus === 'aprobado';
+            const corregir = b.estatus === 'con_observaciones'
+                || (b.estatus === 'pendiente_firmas' && b.ultimo_resultado === 'con_observaciones');
+
+            let info = `<p><strong>Fecha límite:</strong> ${SS.fechaLarga(b.fecha_limite)}${completado ? '' : ' — ' + plazo(b)}</p>`;
+            if (b.descripcion) info += `<p><strong>Indicaciones:</strong> ${SS.esc(b.descripcion)}</p>`;
+            if (b.numero_reporte === 1 && inicioReportes.manual) info += cajaFechaInicio();
+            info += periodoReporte(b);
+            if (entregado) {
+                info += `
+                    <p><strong>Entregado:</strong> ${SS.fechaHora(b.fecha_entrega)}${b.extemporanea ? ' (extemporáneo)' : ''}${b.version > 1 ? ` · versión ${b.version}` : ''}</p>
+                    <p><strong>Horas reportadas:</strong> ${b.horas_reportadas ?? '—'}</p>`;
+                if (b.comentarios) {
+                    info += `<p class="${corregir ? 'observaciones-rojo' : ''}"><strong>${corregir ? 'Observaciones' : 'Comentarios'}:</strong> ${SS.esc(b.comentarios)}</p>`;
                 }
-            });
+            }
+
+            let llenados = listaSubidos(b, 'llenados', b.llenados, 'Reporte firmado y sellado que subiste');
+            if (b.archivo_nombre && !(b.llenados || []).length) {
+                llenados += `<div class="pdf-subidos"><strong>Reporte que subiste:</strong><ul><li>
+                    <a href="#" data-ver-archivo="${b.entrega_id}">${SS.esc(b.archivo_nombre)}</a></li></ul></div>`;
+            }
+            const puedeSubir = puedeEntregar && (!entregado || ['entregado', 'con_observaciones'].includes(b.estatus));
+            if (puedeSubir) {
+                llenados += `
+                    <div class="pasos-firmas${b.estatus === 'con_observaciones' ? ' corregir' : ''}">
+                        <strong>${b.estatus === 'con_observaciones' ? 'Corrige tu reporte y vuelve a subirlo firmado y sellado.'
+                            : entregado ? 'Tu reporte está pendiente de revisión. Si necesitas cambiarlo, puedes volver a subirlo.'
+                            : 'Sube tu reporte ya firmado y sellado en PDF para su revisión (solo se acepta PDF).'}</strong>
+                        ${formularioPdf(b, 'llenados', entregado ? 'Reemplazar PDF' : 'Enviar a revisión')}
+                        <small>Puedes seleccionar máximo 6 archivos PDF. Revisa la lista antes de enviar; puedes quitar el que no sea.${entregado ? ' Al reemplazar, los nuevos sustituyen a los que ya subiste.' : ''}</small>
+                    </div>`;
+            }
+
+            const firmas = listaSubidos(b, 'firmados', b.firmados, 'PDF firmados que subiste');
+
+            return `
+                <div class="reporte-card ${completado ? 'completado' : 'pendiente'}">
+                    <div class="reporte-header">
+                        <span class="reporte-bimestre">${b.bimestre ? `<small class="numero-reporte">${ORDINALES[b.bimestre - 1] || b.bimestre + '.º'} reporte bimestral</small>` : ''}${SS.esc(b.titulo)}</span>
+                        <span class="reporte-estado ${estatus.clase}">${estatus.texto}</span>
+                    </div>
+                    <div class="reporte-info">${info}${SS.archivosActividad(b.actividad_id, b.archivos, { titulo: 'Documentos para descargar' })}</div>
+                    <div class="reporte-info" style="width: 100%;">${llenados}${firmas}</div>
+                </div>`;
+        }
+
+        async function cargar() {
+            const datos = await SS.api('/estudiante/resumen');
+            tamanoMaximoMb = datos.tamano_maximo_mb;
+            puedeEntregar = datos.estudiante.estado === 'Activo';
+            horasRequeridas = datos.estudiante.horas_requeridas || 500;
+            elegidos.clear();
+            reportes = datos.bimestres;
+            inicioReportes = datos.inicio_reportes;
+            document.getElementById('reportes').innerHTML = datos.bimestres.length
+                ? datos.bimestres.map(tarjeta).join('')
+                : '<div class="ss-vacio">La oficina aún no ha asignado reportes para tu periodo.</div>';
+        }
+
+        const contenedor = document.getElementById('reportes');
+        let reportes = [];
+        function periodoDe(actividadId) {
+            const b = reportes.find((r) => String(r.actividad_id) === String(actividadId));
+            if (!b || !b.numero_reporte) return '';
+            return dosCifras(b.numero_reporte) + (b.periodo && b.periodo.texto ? `\nPeriodo reportado: ${b.periodo.texto}` : '');
+        }
+
+        let esperaFecha;
+        async function guardarFechaInicio(fecha) {
+            try {
+                const resultado = await SS.api('/estudiante/fecha-inicio-solicitud', { method: 'PUT', body: { fecha } });
+                SS.aviso(resultado.message);
+                cargar();
+            } catch (error) {
+                SS.aviso(error.message, 'error');
+            }
+        }
+        function fechaCompleta(fecha) {
+            const anio = parseInt(String(fecha).slice(0, 4), 10);
+            return /^\d{4}-\d{2}-\d{2}$/.test(fecha) && anio >= 2000 && anio <= 2099;
+        }
+        contenedor.addEventListener('input', (evento) => {
+            if (evento.target.id !== 'fecha-inicio-solicitud') return;
+            clearTimeout(esperaFecha);
+            const fecha = evento.target.value;
+            if (!fechaCompleta(fecha) || fecha === inicioReportes.fecha) return;
+            esperaFecha = setTimeout(() => guardarFechaInicio(fecha), 1200);
         });
+        contenedor.addEventListener('focusout', (evento) => {
+            if (evento.target.id !== 'fecha-inicio-solicitud') return;
+            const fecha = evento.target.value;
+            if (!fechaCompleta(fecha) || fecha === inicioReportes.fecha) return;
+            clearTimeout(esperaFecha);
+            guardarFechaInicio(fecha);
+        });
+
+        const elegidos = new Map();
+        const claveDe = (formulario) => `${formulario.dataset.actividad}-${formulario.dataset.destino}`;
+        const elegidosDe = (formulario) => elegidos.get(claveDe(formulario)) || [];
+
+        function pintarElegidos(formulario) {
+            formulario.querySelector('.pdf-elegidos').innerHTML = elegidosDe(formulario).map((archivo, i) => `
+                <li><span>${SS.esc(archivo.name)} <small>(${Math.max(1, Math.round(archivo.size / 1024))} KB)</small></span>
+                    <button type="button" class="quitar-pdf" data-quitar-elegido="${i}" aria-label="Quitar ${SS.esc(archivo.name)}">Quitar</button></li>`).join('');
+        }
+
+        contenedor.addEventListener('change', (evento) => {
+            const input = evento.target.closest('.form-firmados input[type="file"]');
+            if (!input || !input.files.length) return;
+            const formulario = input.closest('.form-firmados');
+            const lista = [...elegidosDe(formulario)];
+            for (const archivo of input.files) {
+                if (!/\.pdf$/i.test(archivo.name)) {
+                    SS.aviso(`"${archivo.name}" no es PDF. Solo se aceptan documentos en formato PDF; no se permiten archivos Word ni de otro tipo.`, 'error');
+                } else if (archivo.size > tamanoMaximoMb * 1024 * 1024) {
+                    SS.aviso(`"${archivo.name}" supera el tamaño máximo permitido (${tamanoMaximoMb} MB)`, 'error');
+                } else if (lista.some((x) => x.name === archivo.name && x.size === archivo.size)) {
+                } else if (lista.length >= MAXIMO_PDF) {
+                    SS.aviso(`Solo puedes seleccionar máximo ${MAXIMO_PDF} archivos PDF`, 'error');
+                    break;
+                } else {
+                    lista.push(archivo);
+                }
+            }
+            elegidos.set(claveDe(formulario), lista);
+            input.value = '';
+            pintarElegidos(formulario);
+        });
+
+        contenedor.addEventListener('click', (evento) => {
+            const quitarElegido = evento.target.closest('[data-quitar-elegido]');
+            if (quitarElegido) {
+                const formulario = quitarElegido.closest('.form-firmados');
+                const lista = [...elegidosDe(formulario)];
+                lista.splice(Number(quitarElegido.dataset.quitarElegido), 1);
+                elegidos.set(claveDe(formulario), lista);
+                return pintarElegidos(formulario);
+            }
+            const pdf = evento.target.closest('[data-ver-pdf]');
+            if (pdf) {
+                evento.preventDefault();
+                return SS.abrirArchivo(null, `/${pdf.dataset.grupo}/${pdf.dataset.verPdf}/${pdf.dataset.indice}`);
+            }
+            const archivo = evento.target.closest('[data-ver-archivo]');
+            if (archivo) {
+                evento.preventDefault();
+                SS.abrirArchivo(archivo.dataset.verArchivo);
+            }
+        });
+
+        contenedor.addEventListener('submit', async (evento) => {
+            const formulario = evento.target.closest('.form-firmados');
+            if (!formulario) return;
+            evento.preventDefault();
+            const archivos = elegidosDe(formulario);
+            if (!archivos.length) return SS.aviso('Selecciona tus documentos en PDF', 'error');
+            if (formulario.horas) {
+                const maximo = Number(formulario.horas.dataset.maximo);
+                if (Number(formulario.horas.value) > maximo) {
+                    formulario.horas.focus();
+                    return SS.aviso(`Denegado: no puedes registrar ${formulario.horas.value} horas. El máximo acumulado es de ${horasRequeridas} horas, así que en este reporte puedes registrar máximo ${maximo} hora(s).`, 'error');
+                }
+            }
+            if (!SS.confirmarEnvio('¿Estás segura de enviar tu reporte a revisión?',
+                (periodoDe(formulario.dataset.actividad) ? `Reporte No. ${periodoDe(formulario.dataset.actividad)}\n` : '')
+                + (formulario.horas ? `Horas que cubre: ${formulario.horas.value}\n` : '')
+                + `Archivos (${archivos.length}): ${archivos.map((a) => a.name).join(', ')}`)) return;
+
+            const envio = new FormData();
+            if (formulario.horas) envio.append('horas', formulario.horas.value);
+            archivos.forEach((archivo) => envio.append('archivos', archivo));
+            const resultado = await SS.conBoton(formulario.querySelector('button[type="submit"]'), () =>
+                SS.api(`/estudiante/reportes/${formulario.dataset.actividad}/${formulario.dataset.destino}`, { method: 'POST', body: envio }));
+            if (resultado) {
+                SS.aviso(resultado.message);
+                cargar();
+            }
+        });
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
     </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

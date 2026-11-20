@@ -10,154 +10,110 @@
 </head>
 <body>
 
-    <!-- VERIFICACIÓN DE SESIÓN                     -->
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const fromLogin = sessionStorage.getItem('login_estudiante');
-            if (!fromLogin) {
-                console.log('⚠️ Modo demo - Sin sesión activa');
-            } else {
-                console.log('✅ Sesión iniciada como estudiante');
-            }
-            mostrarFecha();
-        });
-
-        function mostrarFecha() {
-            const hoy = new Date();
-            const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
-            const fechaFormateada = hoy.toLocaleDateString('es-MX', opciones);
-            const el = document.getElementById('fecha-hoy');
-            if (el) el.textContent = fechaFormateada;
-        }
-    </script>
-
-    <!-- ENCABEZADO                                 -->
-
-    <header class="page-header">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Antonia Martínez Sandoval</span>
-                <span class="user-role">Estudiante</span>
-                <span class="user-control">21620233</span>
-                <a href="index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- CONTENIDO PRINCIPAL                        -->
+    <header id="encabezado" class="page-header"></header>
 
     <main class="main-content">
         <div class="dashboard-container">
 
-            <!-- Panel de bienvenida -->
             <section class="welcome-panel">
                 <div class="welcome-header">
                     <div>
-                        <h2>👋 Bienvenida, Antonia</h2>
-                        <p>Tu estatus actual: <span class="status-badge active">Activo</span></p>
+                        <h2>Hola, <span id="nombre-corto"></span></h2>
+                        <p>Tu estatus actual: <span class="status-badge active" id="estado">—</span></p>
                     </div>
                     <div class="fecha-actual">
-                        <i class="fas fa-calendar-day"></i>
+                        
                         <span id="fecha-hoy"></span>
                     </div>
                 </div>
 
                 <div class="progress-summary">
                     <div class="progress-item">
-                        <label>Horas completadas</label>
+                        <label>Horas aprobadas</label>
                         <div class="progress-bar">
-                            <div class="progress-fill" style="width: 70%"></div>
+                            <div class="progress-fill" id="barra-horas" style="width: 0%"></div>
                         </div>
-                        <span class="progress-text">350 / 500 hrs (70%)</span>
+                        <span class="progress-text" id="texto-horas">—</span>
                     </div>
                     <div class="progress-item">
-                        <label>Reportes entregados</label>
+                        <label>Reportes aprobados</label>
                         <div class="progress-bar">
-                            <div class="progress-fill" style="width: 50%"></div>
+                            <div class="progress-fill" id="barra-reportes" style="width: 0%"></div>
                         </div>
-                        <span class="progress-text">2 / 4 bimestres (50%)</span>
+                        <span class="progress-text" id="texto-reportes">—</span>
                     </div>
                 </div>
             </section>
 
-            <!-- Tarjetas de acciones - ESTUDIANTE -->
             <section class="quick-actions">
-                <div class="action-card" onclick="window.location.href='modulos/estudiante/mis-reportes.html'">
-                    <i class="fas fa-file-alt action-icon"></i>
+                <a class="action-card" href="modulos/estudiante/solicitud.html" style="text-decoration: none; color: inherit;">
+                    
+                    <h3>Solicitud y Documentos</h3>
+                    <p>Llena tus formatos de inicio en línea</p>
+                    <span class="action-hint">Clic para abrir →</span>
+                </a>
+                <a class="action-card" href="modulos/estudiante/mis-reportes.html" style="text-decoration: none; color: inherit;">
+                    
                     <h3>Mis Reportes</h3>
                     <p>Ver y subir reportes bimestrales</p>
                     <span class="action-hint">Clic para abrir →</span>
-                </div>
-                <div class="action-card" onclick="window.location.href='modulos/estudiante/calendario.html'">
-                    <i class="fas fa-calendar-alt action-icon"></i>
+                </a>
+                <a class="action-card" href="modulos/estudiante/calendario.html" style="text-decoration: none; color: inherit;">
+                    
                     <h3>Calendario</h3>
                     <p>Fechas límite y actividades</p>
                     <span class="action-hint">Clic para abrir →</span>
-                </div>
-                <div class="action-card" onclick="window.location.href='modulos/estudiante/mi-progreso.html'">
-                    <i class="fas fa-chart-line action-icon"></i>
+                </a>
+                <a class="action-card" href="modulos/estudiante/mi-progreso.html" style="text-decoration: none; color: inherit;">
+                    
                     <h3>Mi Progreso</h3>
-                    <p>Avance y calificaciones</p>
+                    <p>Avance de horas y reportes</p>
                     <span class="action-hint">Clic para abrir →</span>
-                </div>
-                <div class="action-card" onclick="window.location.href='modulos/estudiante/liberacion.html'">
-                    <i class="fas fa-file-pdf action-icon"></i>
-                    <h3>Liberación</h3>
-                    <p>Descarga tu carta de liberación</p>
+                </a>
+                <a class="action-card" href="modulos/estudiante/liberacion.html" style="text-decoration: none; color: inherit;">
+                    
+                    <h3>Constancia de Terminación</h3>
+                    <p>Requisitos y Constancia de Terminación</p>
                     <span class="action-hint">Clic para abrir →</span>
-                </div>
+                </a>
             </section>
 
         </div>
     </main>
 
-    <!-- WIDGET DEL BOT                             -->
-
-    <div id="bot-widget" class="bot-container">
-        <button id="bot-toggle" class="bot-toggle-btn" onclick="toggleBot()">
-            <i class="fas fa-robot"></i>
-            <span class="notification-badge">1</span>
-        </button>
-        <div id="bot-panel" class="bot-panel hidden">
-            <div class="bot-header">
-                <div class="bot-header-info">
-                    <i class="fas fa-robot bot-icon"></i>
-                    <div>
-                        <h4>Asistente de Servicio Social</h4>
-                        <p class="bot-status">● En línea</p>
-                    </div>
-                </div>
-                <button class="bot-close-btn" onclick="toggleBot()">✕</button>
-            </div>
-            <div id="bot-messages" class="bot-messages"></div>
-            <div id="bot-options" class="bot-options"></div>
-            <div class="bot-input-area">
-                <input type="text" id="bot-input" placeholder="Escribe tu pregunta..." class="bot-input">
-                <button class="bot-send-btn" onclick="sendMessage()">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script src="../script.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
     <script>
-        // Redirigir eventos del bot a funciones globales
-        document.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('bot-input');
-            if (input) {
-                input.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') sendMessage();
-                });
-            }
-        });
+        const sesion = SS.iniciarPagina('estudiante');
+
+        async function cargar() {
+            const datos = await SS.api('/estudiante/resumen');
+            const { estudiante, liberacion } = datos;
+
+            document.getElementById('nombre-corto').textContent = estudiante.nombre.split(' ')[0];
+            const estado = document.getElementById('estado');
+            estado.textContent = estudiante.estado;
+            estado.className = 'status-badge ' + (estudiante.estado === 'Liberado' ? 'completed' : 'active');
+
+            const porcentajeHoras = Math.min(100, Math.round((estudiante.horas_acumuladas / estudiante.horas_requeridas) * 100));
+            document.getElementById('barra-horas').style.width = porcentajeHoras + '%';
+            document.getElementById('texto-horas').textContent =
+                `${estudiante.horas_acumuladas} / ${estudiante.horas_requeridas} hrs (${porcentajeHoras}%)`;
+
+            const porcentajeReportes = liberacion.reportes_totales
+                ? Math.round((liberacion.reportes_aprobados / liberacion.reportes_totales) * 100) : 0;
+            document.getElementById('barra-reportes').style.width = porcentajeReportes + '%';
+            document.getElementById('texto-reportes').textContent =
+                `${liberacion.reportes_aprobados} / ${liberacion.reportes_totales} bimestres (${porcentajeReportes}%)`;
+
+        }
+
+        if (sesion) {
+            document.getElementById('fecha-hoy').textContent =
+                new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+            cargar().catch((error) => SS.aviso(error.message, 'error'));
+        }
     </script>
+    <script src="/script.js"></script>
 </body>
 </html>

@@ -158,243 +158,204 @@
 </head>
 <body>
 
-    <header class="page-header personal-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Ing. Isaac Aquino Aquino</span>
-                <span class="user-role personal-role">Coordinador</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>⚙️ Configuración del Sistema</h2>
+                <h2>Configuración del Sistema</h2>
                 <a href="../../personal.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
             <div class="config-grid">
-                <!-- Configuración de Fechas -->
-                <div class="config-card">
-                    <h3><i class="fas fa-calendar-alt"></i> Fechas y Plazos</h3>
-                    <div class="form-group">
-                        <label>Inicio del periodo actual</label>
-                        <input type="date" id="inicio-periodo" value="2026-08-15">
+                <form class="config-card" id="form-periodo">
+                    <h3>Periodo y Plazos</h3>
+                    <div class="ss-campo">
+                        <label for="nombre-periodo">Nombre del periodo</label>
+                        <input type="text" id="nombre-periodo" required maxlength="100">
                     </div>
-                    <div class="form-group">
-                        <label>Fin del periodo actual</label>
-                        <input type="date" id="fin-periodo" value="2027-01-15">
+                    <div class="ss-campo">
+                        <label for="inicio-periodo">Inicio del periodo actual</label>
+                        <input type="date" id="inicio-periodo" required>
                     </div>
-                    <div class="form-group">
-                        <label>Días de anticipación para recordatorios</label>
+                    <div class="ss-campo">
+                        <label for="fin-periodo">Fin del periodo actual</label>
+                        <input type="date" id="fin-periodo" required>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="dias-anticipacion">Días de anticipación para recordatorios</label>
                         <select id="dias-anticipacion">
                             <option value="5">5 días</option>
-                            <option value="10" selected>10 días</option>
+                            <option value="10">10 días</option>
                             <option value="15">15 días</option>
                             <option value="30">30 días</option>
                         </select>
-                        <div class="help-text">Días antes de la fecha límite para enviar recordatorios</div>
+                        <div class="help-text">Días antes de la fecha límite en que se envía el recordatorio automático</div>
                     </div>
-                    <button class="btn-config primary" onclick="guardarConfig('Fechas y Plazos')">
-                        <i class="fas fa-save"></i> Guardar Cambios
-                    </button>
-                </div>
+                    <button class="btn-config primary">Guardar Cambios</button>
+                </form>
 
-                <!-- Configuración de Reportes -->
-                <div class="config-card">
-                    <h3><i class="fas fa-file-alt"></i> Reportes y Entregas</h3>
-                    <div class="form-group">
-                        <label>Tamaño máximo de archivo (MB)</label>
-                        <input type="number" id="tamano-maximo" value="10" min="1" max="50">
-                        <div class="help-text">Máximo permitido por archivo subido</div>
+                <form class="config-card" id="form-entregas">
+                    <h3>Reportes y Entregas</h3>
+                    <div class="ss-campo">
+                        <label for="horas-requeridas">Horas que deben acumular los estudiantes</label>
+                        <input type="number" id="horas-requeridas" min="1" max="2000" required>
+                        <div class="help-text">Los estudiantes deben cumplir estas horas (con sus reportes aprobados) para generar su constancia de terminación. Aplica a todos los que aún no se liberan.</div>
                     </div>
-                    <div class="form-group">
-                        <label>Formatos permitidos</label>
-                        <select id="formatos-permitidos">
-                            <option value="pdf">PDF solamente</option>
-                            <option value="pdf-docx" selected>PDF y DOCX</option>
-                            <option value="todos">Todos los formatos</option>
-                        </select>
+                    <div class="ss-campo">
+                        <label for="tamano-maximo">Tamaño máximo de archivo (MB)</label>
+                        <input type="number" id="tamano-maximo" min="1" max="50" required>
+                        <div class="help-text">Tamaño máximo de cada archivo que suben los estudiantes (PDF)</div>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="max-bimestrales">Máximo de reportes bimestrales (creados por la oficina)</label>
+                        <input type="number" id="max-bimestrales" min="1" max="12" required>
+                        <div class="help-text">Cuántos reportes bimestrales se crean a mano en Actividades. Si un estudiante ya cumplió con ellos y aún le faltan horas, el sistema le genera reportes adicionales automáticamente.</div>
+                    </div>
+                    <div class="ss-campo">
+                        <label for="dias-adicional">Plazo de los reportes adicionales (días)</label>
+                        <input type="number" id="dias-adicional" min="1" max="180" required>
+                        <div class="help-text">Si un estudiante tiene todos sus reportes aprobados y aún no completa sus horas, se le asigna un reporte adicional con este plazo</div>
                     </div>
                     <div class="form-group">
                         <div class="toggle-switch">
-                            <input type="checkbox" id="notif-automaticas" checked>
-                            <span class="toggle-label">Notificaciones automáticas de revisión</span>
+                            <input type="checkbox" id="notif-automaticas">
+                            <label class="toggle-label" for="notif-automaticas">Notificaciones automáticas</label>
                         </div>
-                        <div class="help-text">Enviar correo al estudiante cuando su reporte sea revisado</div>
+                        <div class="help-text">Correos por revisión de reportes, nuevas actividades, recordatorios y liberación</div>
                     </div>
-                    <button class="btn-config primary" onclick="guardarConfig('Reportes y Entregas')">
-                        <i class="fas fa-save"></i> Guardar Cambios
-                    </button>
-                </div>
+                    <div class="ss-nota" id="estado-servicios" style="margin-bottom: 14px;"></div>
+                    <button class="btn-config primary">Guardar Cambios</button>
+                </form>
 
-                <!-- Configuración de Sistema -->
-                <div class="config-card">
-                    <h3><i class="fas fa-server"></i> Sistema y Seguridad</h3>
-                    <div class="form-group">
-                        <div class="toggle-switch">
-                            <input type="checkbox" id="sesion-segura" checked>
-                            <span class="toggle-label">Sesión segura (HTTPS)</span>
+                <form class="config-card" id="form-contacto" style="grid-column: 1 / -1;">
+                    <h3>Correo, Contacto y Firma</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px;">
+                        <div class="ss-campo">
+                            <label for="nombre-remitente">Nombre del remitente de los correos</label>
+                            <input type="text" id="nombre-remitente" required>
                         </div>
-                        <div class="help-text">Forzar conexión segura en todo el sistema</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Tiempo de inactividad (minutos)</label>
-                        <select id="tiempo-inactividad">
-                            <option value="15">15 minutos</option>
-                            <option value="30" selected>30 minutos</option>
-                            <option value="60">60 minutos</option>
-                            <option value="120">2 horas</option>
-                        </select>
-                        <div class="help-text">Cerrar sesión automáticamente después de inactividad</div>
-                    </div>
-                    <div class="form-group">
-                        <div class="toggle-switch">
-                            <input type="checkbox" id="backup-auto">
-                            <span class="toggle-label">Respaldos automáticos</span>
+                        <div class="ss-campo">
+                            <label for="contacto-correo">Correo de la oficina</label>
+                            <input type="email" id="contacto-correo" required>
                         </div>
-                        <div class="help-text">Crear respaldo de la base de datos diariamente</div>
+                        <div class="ss-campo">
+                            <label for="contacto-telefono">Teléfono de la oficina</label>
+                            <input type="text" id="contacto-telefono">
+                        </div>
+                        <div class="ss-campo">
+                            <label for="contacto-horario">Horario de atención</label>
+                            <input type="text" id="contacto-horario">
+                        </div>
+                        <div class="ss-campo">
+                            <label for="firmante-nombre">Quien firma las constancias</label>
+                            <input type="text" id="firmante-nombre" required>
+                        </div>
+                        <div class="ss-campo">
+                            <label for="firmante-puesto">Puesto de quien firma</label>
+                            <select id="firmante-puesto" required>
+                                <option>Jefe del Departamento de Gestión Tecnológica y Vinculación</option>
+                                <option>Jefa del Departamento de Gestión Tecnológica y Vinculación</option>
+                            </select>
+                        </div>
+                        <div class="ss-campo">
+                            <label for="jefe-oficina">Jefe(a) de la Oficina de Servicio Social</label>
+                            <input type="text" id="jefe-oficina" placeholder="Nombre completo">
+                            <div class="help-text">Aparece en la Carta de asignación.</div>
+                        </div>
                     </div>
-                    <button class="btn-config blue" onclick="guardarConfig('Sistema y Seguridad')">
-                        <i class="fas fa-save"></i> Guardar Cambios
-                    </button>
-                </div>
+                    <div class="help-text" style="margin-bottom: 12px;">El correo, teléfono y horario son los que da el chatbot cuando preguntan por el contacto.</div>
+                    <button class="btn-config primary">Guardar Cambios</button>
+                </form>
 
-                <!-- Configuración de Notificaciones -->
-                <div class="config-card">
-                    <h3><i class="fas fa-envelope"></i> Correo y Notificaciones</h3>
-                    <div class="form-group">
-                        <label>Correo de envío</label>
-                        <input type="email" id="correo-envio" value="servicio.social@tlaxiaco.tecnm.mx">
-                    </div>
-                    <div class="form-group">
-                        <label>Nombre del remitente</label>
-                        <input type="text" id="nombre-remitente" value="Coordinación de Servicio Social">
-                    </div>
-                    <div class="form-group">
-                        <label>Plantilla de correo predeterminada</label>
-                        <select id="plantilla-correo">
-                            <option value="simple">Simple</option>
-                            <option value="formal" selected>Formal</option>
-                            <option value="personalizada">Personalizada</option>
-                        </select>
-                    </div>
-                    <button class="btn-config primary" onclick="guardarConfig('Correo y Notificaciones')">
-                        <i class="fas fa-save"></i> Guardar Cambios
-                    </button>
-                </div>
-
-                <!-- Configuración de Actividades -->
                 <div class="config-card" style="grid-column: 1 / -1;">
-                    <h3><i class="fas fa-tasks"></i> Actividades y Bimestres</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
-                        <div class="form-group">
-                            <label>Nombre del bimestre</label>
-                            <input type="text" id="bimestre1" value="1er Bimestre">
-                        </div>
-                        <div class="form-group">
-                            <label>Fecha límite</label>
-                            <input type="date" id="fecha-b1" value="2026-10-15">
-                        </div>
-                        <div class="form-group">
-                            <label>Actividades sugeridas</label>
-                            <input type="text" id="act-b1" value="Diagnóstico, Planificación" placeholder="Separar con comas">
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 8px;">
-                        <div class="form-group">
-                            <input type="text" id="bimestre2" value="2do Bimestre">
-                        </div>
-                        <div class="form-group">
-                            <input type="date" id="fecha-b2" value="2026-12-15">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" id="act-b2" value="Implementación, Pruebas">
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 8px;">
-                        <div class="form-group">
-                            <input type="text" id="bimestre3" value="3er Bimestre">
-                        </div>
-                        <div class="form-group">
-                            <input type="date" id="fecha-b3" value="2027-02-15">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" id="act-b3" value="Evaluación, Mejora continua">
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 8px;">
-                        <div class="form-group">
-                            <input type="text" id="bimestre4" value="4to Bimestre">
-                        </div>
-                        <div class="form-group">
-                            <input type="date" id="fecha-b4" value="2027-04-15">
-                        </div>
-                        <div class="form-group">
-                            <input type="text" id="act-b4" value="Cierre, Liberación">
-                        </div>
-                    </div>
-                    <button class="btn-config blue" onclick="guardarConfig('Actividades')" style="margin-top: 16px;">
-                        <i class="fas fa-save"></i> Guardar Configuración de Bimestres
-                    </button>
-                </div>
-
-                <!-- Botón Restablecer -->
-                <div class="config-card" style="grid-column: 1 / -1; background: #fde8e8; border: 1px solid #f5c6c6;">
-                    <h3 style="color: #c62828;"><i class="fas fa-exclamation-triangle"></i> Zona de Peligro</h3>
-                    <p style="color: #666; font-size: 14px; margin-bottom: 16px;">
-                        Restablecer todas las configuraciones a los valores predeterminados de fábrica.
-                        Esta acción no se puede deshacer.
+                    <h3>Actividades, Solicitudes y Reportes</h3>
+                    <p style="font-size: 14px; color: #555; margin-bottom: 12px;">
+                        Las solicitudes y los reportes bimestrales se agregan y editan en el módulo de Actividades.
                     </p>
-                    <button class="btn-config danger" onclick="restablecerConfig()">
-                        <i class="fas fa-undo-alt"></i> Restablecer Configuración
-                    </button>
+                    <a class="btn-config blue" href="actividades.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                        Ir a Actividades
+                    </a>
                 </div>
-
             </div>
         </div>
     </main>
 
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
     <script>
-        function guardarConfig(seccion) {
-            const btn = event.target;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
-            btn.disabled = true;
+        const sesion = SS.iniciarPagina('administrador');
+        const campo = (id) => document.getElementById(id);
 
-            setTimeout(() => {
-                alert(`✅ Configuración de "${seccion}" guardada exitosamente.`);
-                btn.innerHTML = '<i class="fas fa-save"></i> Guardar Cambios';
-                btn.disabled = false;
-            }, 1200);
+        function alEnviar(idFormulario, peticion, despues) {
+            campo(idFormulario).addEventListener('submit', async (evento) => {
+                evento.preventDefault();
+                const formulario = evento.target;
+                const resultado = await SS.conBoton(formulario.querySelector('button'), () => peticion(formulario));
+                if (resultado) {
+                    SS.aviso(resultado.message);
+                    if (despues) despues(formulario);
+                    cargar();
+                }
+            });
         }
 
-        function restablecerConfig() {
-            if (confirm('⚠️ ¿Estás seguro de que deseas restablecer todas las configuraciones?\n\nEsta acción no se puede deshacer.')) {
-                const btn = event.target;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Restableciendo...';
-                btn.disabled = true;
+        async function cargar() {
+            const datos = await SS.api('/admin/configuracion');
+            const c = datos.configuracion;
 
-                setTimeout(() => {
-                    alert('✅ Configuración restablecida a valores predeterminados.');
-                    btn.innerHTML = '<i class="fas fa-undo-alt"></i> Restablecer Configuración';
-                    btn.disabled = false;
-                    
-                    // Recargar la página para mostrar valores predeterminados
-                    location.reload();
-                }, 1500);
+            if (datos.periodo) {
+                campo('nombre-periodo').value = datos.periodo.nombre;
+                campo('inicio-periodo').value = datos.periodo.fecha_inicio;
+                campo('fin-periodo').value = datos.periodo.fecha_termino;
             }
+            campo('dias-anticipacion').value = c.dias_anticipacion;
+            campo('tamano-maximo').value = c.tamano_maximo_mb;
+            campo('horas-requeridas').value = c.horas_requeridas;
+            campo('dias-adicional').value = c.dias_reporte_adicional;
+            campo('max-bimestrales').value = c.max_reportes_bimestrales;
+            campo('notif-automaticas').checked = c.notificaciones_automaticas === 'true';
+            campo('nombre-remitente').value = c.nombre_remitente;
+            campo('contacto-correo').value = c.contacto_correo;
+            campo('contacto-telefono').value = c.contacto_telefono;
+            campo('contacto-horario').value = c.contacto_horario;
+            campo('firmante-nombre').value = c.firmante_nombre;
+            campo('firmante-puesto').value = c.firmante_puesto;
+            campo('jefe-oficina').value = c.jefe_oficina || '';
+
+            campo('estado-servicios').innerHTML =
+                `Correo: <strong>${datos.servicios.correo ? 'SMTP configurado' : 'sin configurar (solo se registran)'}</strong><br>
+                 Documentos: <strong>${datos.servicios.cloudinary ? 'Cloudinary' : 'carpeta local del servidor'}</strong>`;
         }
+
+        alEnviar('form-periodo', async () => {
+            await SS.api('/admin/configuracion', { method: 'PUT', body: { dias_anticipacion: campo('dias-anticipacion').value } });
+            return SS.api('/admin/periodo', {
+                method: 'PUT',
+                body: { nombre: campo('nombre-periodo').value, fecha_inicio: campo('inicio-periodo').value, fecha_termino: campo('fin-periodo').value }
+            });
+        });
+
+        alEnviar('form-entregas', () => SS.api('/admin/configuracion', {
+            method: 'PUT',
+            body: { horas_requeridas: campo('horas-requeridas').value, tamano_maximo_mb: campo('tamano-maximo').value, dias_reporte_adicional: campo('dias-adicional').value, max_reportes_bimestrales: campo('max-bimestrales').value, notificaciones_automaticas: campo('notif-automaticas').checked }
+        }));
+
+        alEnviar('form-contacto', () => SS.api('/admin/configuracion', {
+            method: 'PUT',
+            body: {
+                nombre_remitente: campo('nombre-remitente').value, contacto_correo: campo('contacto-correo').value,
+                contacto_telefono: campo('contacto-telefono').value, contacto_horario: campo('contacto-horario').value,
+                firmante_nombre: campo('firmante-nombre').value, firmante_puesto: campo('firmante-puesto').value,
+                jefe_oficina: campo('jefe-oficina').value
+            }
+        }));
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
     </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

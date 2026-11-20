@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar contraseña - Servicio Social</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header-acceso">
+        <div class="header-container">
+            <div class="logo-institucional">
+                <img src="assets/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
+                <div class="logo-texto">
+                    <h1>Tecnológico Nacional de México</h1>
+                    <h2>Instituto Tecnológico de Tlaxiaco</h2>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-login">
+        <div class="login-container">
+            <div class="login-card estudiante-login" id="tarjeta">
+                <div class="login-header">
+                    <div class="login-icono" id="icono">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h2>¿Olvidaste tu contraseña?</h2>
+                    <p id="instrucciones">Escribe tu número de control y te enviaremos a tu correo un enlace para crear una nueva.</p>
+                </div>
+
+                <form class="login-form" id="formulario">
+                    <div class="form-group">
+                        <label for="identificador">
+                            <i class="fas fa-id-card"></i>
+                            <span id="etiqueta">Número de Control</span>
+                        </label>
+                        <input type="text" id="identificador" placeholder="Ej: 21620233" required autocomplete="username">
+                    </div>
+
+                    <button type="submit" class="btn-login estudiante-btn" id="btn-enviar">
+                        <i class="fas fa-paper-plane"></i>
+                        Enviar enlace
+                    </button>
+
+                    <div class="login-error" id="error" style="display: none;" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="error-mensaje"></span>
+                    </div>
+                    <div class="login-exito" id="exito" hidden role="status">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="exito-mensaje"></span>
+                    </div>
+                </form>
+
+                <p class="login-nota" id="nota-correo" hidden>
+                    Si no te llega el correo, acude a la Oficina de Servicio Social para que te asignen una contraseña temporal.
+                </p>
+
+                <div class="login-footer">
+                    <a href="index.html" class="btn-volver" id="btn-volver">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver al inicio de sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const esPersonal = new URLSearchParams(location.search).get('perfil') === 'personal';
+        if (esPersonal) {
+            document.getElementById('tarjeta').className = 'login-card personal-login';
+            document.getElementById('icono').className = 'login-icono personal-icono';
+            document.getElementById('btn-enviar').className = 'btn-login personal-btn';
+            document.getElementById('etiqueta').textContent = 'Usuario o correo';
+            document.getElementById('identificador').placeholder = 'Ej: coordinador';
+            document.getElementById('instrucciones').textContent =
+                'Escribe tu usuario o tu correo y te enviaremos un enlace para crear una nueva contraseña.';
+            document.getElementById('btn-volver').href = 'index.html?perfil=personal';
+        }
+
+        const recordado = SS.usuarioRecordado(esPersonal ? 'personal' : 'estudiante');
+        if (recordado) document.getElementById('identificador').value = recordado;
+
+        document.getElementById('formulario').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const boton = document.getElementById('btn-enviar');
+            const texto = boton.innerHTML;
+            document.getElementById('error').style.display = 'none';
+            boton.disabled = true;
+            boton.textContent = 'Enviando...';
+            try {
+                const resultado = await SS.api('/auth/recuperar', {
+                    method: 'POST',
+                    body: { identifier: document.getElementById('identificador').value.trim() },
+                    esLogin: true
+                });
+                document.getElementById('exito-mensaje').textContent = resultado.message;
+                document.getElementById('exito').hidden = false;
+                document.getElementById('nota-correo').hidden = false;
+                boton.innerHTML = texto;
+            } catch (error) {
+                document.getElementById('error-mensaje').textContent = error.message;
+                document.getElementById('error').style.display = 'flex';
+                boton.disabled = false;
+                boton.innerHTML = texto;
+            }
+        });
+    </script>
+</body>
+</html>

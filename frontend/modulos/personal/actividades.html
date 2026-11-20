@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .btn-volver-modulo {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #1b5e20;
+        }
+        .tipos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .tipos label {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .tipos label:has(input:checked) {
+            border-color: #2e7d32;
+            background: #f1f8f2;
+        }
+        .tipos strong {
+            display: block;
+            font-size: 15px;
+        }
+        .tipos small {
+            font-size: 12px;
+            color: #666;
+        }
+        .documentos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 8px 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            background: #f5f6fb;
+        }
+        .documentos label {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 14px;
+        }
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0 16px;
+        }
+        .actividad {
+            padding: 16px 0;
+            border-top: 1px solid #eee;
+        }
+        .actividad:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+        .actividad .resumen {
+            display: flex;
+            gap: 8px 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #555;
+        }
+        .lista-cabecera {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .lista-cabecera h3 {
+            margin: 0;
+        }
+        .nota-ocultas {
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #777;
+        }
+        .acciones-actividad {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .acciones-actividad .ss-boton {
+            width: auto;
+        }
+        .agregar-archivo {
+            cursor: pointer;
+        }
+        .buscador-estudiante {
+            position: relative;
+        }
+        .buscador-estudiante input {
+            width: 100%;
+        }
+        .opciones-estudiante {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 20;
+            max-height: 260px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 4px 0;
+            border: 1px solid #d9dce6;
+            border-radius: 10px;
+            list-style: none;
+            background: white;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        .opciones-estudiante li {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .opciones-estudiante li span {
+            color: #666;
+        }
+        .opciones-estudiante li.activa,
+        .opciones-estudiante li:hover {
+            background: #eef3ff;
+        }
+        .opciones-estudiante li.sin-resultados {
+            color: #777;
+            cursor: default;
+        }
+        .etiqueta-campo {
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+        }
+        .selector-archivos {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 18px 14px;
+            border: 2px dashed #b9c3d6;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            background: #f8f9fc;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .selector-archivos:hover,
+        .selector-archivos.arrastrando,
+        .selector-archivos:focus-within {
+            border-color: #2e7d32;
+            background: #f1f8f2;
+        }
+        .selector-archivos input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+        .selector-titulo {
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: white;
+            background: #2e7d32;
+        }
+        .selector-ayuda {
+            font-size: 12px;
+            color: #777;
+        }
+        .archivos-elegidos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 4px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .archivos-elegidos li {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 6px 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #eef0f8;
+        }
+        .archivos-elegidos button {
+            border: none;
+            font: inherit;
+            font-size: 12px;
+            color: #c62828;
+            background: none;
+            cursor: pointer;
+        }
+        .modo-solicitud {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .modo-solicitud label {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .modo-solicitud label:has(input:checked) {
+            border-color: #1a237e;
+            background: #f3f5fc;
+        }
+        .modo-solicitud small {
+            display: block;
+            color: #777;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2 id="titulo-pagina">Actividades</h2>
+                <a href="../../personal.html" class="btn-volver-modulo" id="btn-atras">
+                    <i class="fas fa-arrow-left"></i> Atrás
+                </a>
+            </div>
+
+            <form class="ss-tarjeta" id="form-actividad">
+                <h3>Agregar actividad</h3>
+
+                <div class="tipos" role="radiogroup" aria-label="Tipo de actividad">
+                    <label>
+                        <input type="radio" name="tipo" value="solicitud" checked>
+                        <span><strong>Solicitud</strong><small>Documentos que el estudiante llena en línea y el sistema genera</small></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="tipo" value="reporte_bimestral">
+                        <span><strong>Reporte bimestral</strong><small>Tú adjuntas los formatos; el estudiante sube su reporte ya firmado y sellado en PDF; la oficina lo revisa y lo aprueba</small></span>
+                    </label>
+                </div>
+
+                <div class="campos">
+                    <div class="ss-campo">
+                        <label for="para">Asignar a</label>
+                        <select id="para">
+                            <option value="todos">Todos los estudiantes activos</option>
+                            <option value="especifico">Un estudiante en específico</option>
+                        </select>
+                    </div>
+                    <div class="ss-campo" id="campo-estudiante" hidden>
+                        <label for="buscar-estudiante">Estudiante</label>
+                        <div class="buscador-estudiante">
+                            <input type="text" id="buscar-estudiante" autocomplete="off" placeholder="Escribe su nombre o número de control"
+                                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="opciones-estudiante">
+                            <ul class="opciones-estudiante" id="opciones-estudiante" role="listbox" hidden></ul>
+                        </div>
+                        <input type="hidden" id="estudiante">
+                    </div>
+                </div>
+
+                <div class="modo-solicitud" id="bloque-modo" role="radiogroup" aria-label="Tipo de solicitud">
+                    <label>
+                        <input type="radio" name="modo" value="linea" checked>
+                        <span><strong>Solicitud en línea</strong><small>El estudiante llena los datos y el sistema genera los documentos</small></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="modo" value="manual">
+                        <span><strong>Solicitud manual</strong><small>Tú adjuntas los documentos; el estudiante los llena y los sube en PDF</small></span>
+                    </label>
+                </div>
+
+                <div id="bloque-documentos">
+                    <p style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Documentos que llenará el estudiante</p>
+                    <div class="documentos" id="documentos"></div>
+                </div>
+
+                <div class="campos">
+                    <div class="ss-campo">
+                        <label for="titulo">Título</label>
+                        <input type="text" id="titulo" required maxlength="150" placeholder="Ej: Solicitud de Servicio Social">
+                    </div>
+                    <div class="ss-campo">
+                        <label for="fecha" id="etiqueta-fecha">Fecha límite</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+                    <div class="ss-campo" id="campo-bimestre" hidden>
+                        <label for="numero-bimestre">Número de reporte</label>
+                        <select id="numero-bimestre"></select>
+                    </div>
+                    <div class="ss-nota" id="nota-bimestrales" style="grid-column: 1 / -1;" hidden></div>
+                    <div class="ss-campo" style="grid-column: 1 / -1;">
+                        <label for="descripcion" id="etiqueta-descripcion">Indicaciones para el estudiante (opcional)</label>
+                        <input type="text" id="descripcion" maxlength="500">
+                    </div>
+                    <div class="ss-campo" style="grid-column: 1 / -1;">
+                        <span class="etiqueta-campo" id="etiqueta-archivos">Archivos de apoyo (opcional)</span>
+                        <label class="selector-archivos" id="selector-archivos" for="archivos">
+                            <span class="selector-titulo">Seleccionar archivos</span>
+                            <span class="selector-ayuda">o arrástralos aquí · Word (DOC o DOCX), PDF o imágenes (JPG, PNG): formatos para llenar, guías o invitaciones</span>
+                            <input type="file" id="archivos" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+                        </label>
+                        <ul class="archivos-elegidos" id="archivos-elegidos"></ul>
+                    </div>
+                </div>
+
+                <button class="ss-boton verde" id="btn-agregar">Asignar y notificar</button>
+                <div class="help-text" style="font-size: 12px; color: #777; margin-top: 8px;">
+                    Se asigna a los estudiantes elegidos y se les avisa en su portal y por correo. La oficina revisa las entregas en "Revisar Reportes".
+                </div>
+            </form>
+
+            <section class="ss-tarjeta">
+                <div class="lista-cabecera">
+                    <h3 id="titulo-lista">Actividades del periodo</h3>
+                    <a href="actividades.html?vista=ocultas" class="ss-boton gris" id="btn-ocultas">Actividades ocultas</a>
+                </div>
+                <p class="nota-ocultas" id="nota-ocultas" hidden>
+                    Al cambiar el periodo, las actividades del periodo anterior se ocultan solas. Los estudiantes las siguen viendo en su portal.
+                </p>
+                <div id="actividades"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('administrador');
+        const vistaOcultas = new URLSearchParams(location.search).get('vista') === 'ocultas';
+        if (vistaOcultas) {
+            document.title = 'Actividades ocultas - Personal';
+            document.getElementById('titulo-pagina').textContent = 'Actividades ocultas';
+            document.getElementById('btn-atras').href = 'actividades.html';
+            document.getElementById('form-actividad').hidden = true;
+            document.getElementById('btn-ocultas').hidden = true;
+            document.getElementById('nota-ocultas').hidden = false;
+        }
+        const formulario = document.getElementById('form-actividad');
+        const TIPOS = {
+            solicitud: {  nombre: 'Solicitud', clase: 'revision' },
+            reporte_bimestral: {  nombre: 'Reporte bimestral', clase: 'aprobado' },
+            evento: {  nombre: 'Evento', clase: 'inactivo' }
+        };
+        let catalogo = [];
+        let bimestrales = null;
+
+        function ajustarTipo() {
+            const tipo = formulario.tipo.value;
+            const manual = (tipo === 'solicitud' && formulario.modo.value === 'manual') || tipo === 'reporte_bimestral';
+            document.getElementById('bloque-modo').hidden = tipo !== 'solicitud';
+            document.getElementById('bloque-documentos').hidden = tipo !== 'solicitud' || manual;
+            document.getElementById('etiqueta-descripcion').textContent = manual
+                ? 'Indicaciones para el estudiante' : 'Indicaciones para el estudiante (opcional)';
+            document.getElementById('etiqueta-archivos').textContent = manual
+                ? 'Documentos para el estudiante (Word, PDF o imágenes)' : 'Archivos de apoyo (opcional)';
+            document.getElementById('etiqueta-fecha').textContent = tipo === 'evento' ? 'Fecha del evento' : 'Fecha límite';
+            const nota = document.getElementById('nota-bimestrales');
+            const paraTodos = document.getElementById('para').value !== 'especifico';
+            const conNumero = tipo === 'reporte_bimestral' && !!bimestrales && (paraTodos || !!elegido.value);
+            nota.hidden = !conNumero;
+            const campoTitulo = document.getElementById('titulo');
+            if (!conNumero && tituloSugerido && campoTitulo.value === tituloSugerido) campoTitulo.value = '';
+            document.getElementById('campo-bimestre').hidden = !conNumero;
+            if (conNumero) {
+                const libres = numerosBimestre().filter((n) => !usadosActuales().includes(n));
+                pintarNumeros(libres);
+                nota.textContent = libres.length
+                    ? `Puedes crear hasta ${bimestrales.maximo} reportes bimestrales (máximo en Configuración). Después del último, si a un estudiante le faltan horas, el sistema le asigna reportes adicionales automáticamente.`
+                    : `Ya se crearon los ${bimestrales.maximo} reportes bimestrales del periodo (máximo en Configuración), por eso no hay número disponible. `
+                        + 'Para crear otro, aumenta el máximo en Configuración, cambia el número de un reporte de la lista de abajo u oculta el que ya no uses (los ocultos dejan libre su número). '
+                        + 'Si a un estudiante le faltan horas, el sistema le asigna reportes adicionales automáticamente.';
+            }
+        }
+
+        const ORDINALES = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo', 'Undécimo', 'Duodécimo'];
+        const ABREVIADOS = ['1er', '2do', '3er', '4to', '5to', '6to', '7mo', '8vo', '9no', '10mo', '11vo', '12vo'];
+        const numerosBimestre = () => Array.from({ length: bimestrales.maximo }, (_, i) => i + 1);
+        const tituloDe = (n) => `Reporte del ${ABREVIADOS[n - 1] || n + '.º'} Bimestre`;
+        let tituloSugerido = '';
+
+        function usadosActuales() {
+            const especifico = document.getElementById('para').value === 'especifico' && elegido.value;
+            return especifico
+                ? bimestrales.usados.concat(bimestrales.por_estudiante[elegido.value] || [])
+                : bimestrales.usados;
+        }
+
+        function pintarNumeros(libres) {
+            const selector = document.getElementById('numero-bimestre');
+            const elegido = Number(selector.value);
+            selector.innerHTML = numerosBimestre().map((n) => {
+                const usado = usadosActuales().includes(n);
+                return `<option value="${n}"${usado ? ' disabled' : ''}>${ORDINALES[n - 1] || n + '.º'} reporte bimestral${usado ? ' (ya creado)' : ''}</option>`;
+            }).join('');
+            selector.value = libres.includes(elegido) ? elegido : (libres[0] || '');
+            sugerirTitulo();
+        }
+
+        function sugerirTitulo() {
+            const titulo = document.getElementById('titulo');
+            const numero = Number(document.getElementById('numero-bimestre').value);
+            if (!numero || (titulo.value && titulo.value !== tituloSugerido)) return;
+            tituloSugerido = tituloDe(numero);
+            titulo.value = tituloSugerido;
+        }
+        document.getElementById('numero-bimestre').addEventListener('change', sugerirTitulo);
+
+        function opcionesNumero(actual, estudianteId = null) {
+            const tope = Math.max(bimestrales ? bimestrales.maximo : 0, actual || 0);
+            const usados = !bimestrales ? [] : estudianteId === null ? bimestrales.usados
+                : bimestrales.usados.concat(bimestrales.por_estudiante[estudianteId] || []);
+            return (actual === null ? '<option value="" selected>Sin número</option>' : '')
+                + Array.from({ length: tope }, (_, i) => i + 1).map((n) => {
+                const ocupado = n !== actual && usados.includes(n);
+                return `<option value="${n}"${n === actual ? ' selected' : ''}${ocupado ? ' disabled' : ''}>${ORDINALES[n - 1] || n + '.º'} reporte bimestral${ocupado ? ' (ya creado)' : ''}</option>`;
+            }).join('');
+        }
+
+        function filaActividad(a) {
+            const tipo = TIPOS[a.tipo];
+            const documentos = a.documentos.map((clave) => catalogo.find((d) => d.clave === clave).nombre);
+            const entregas = a.tipo === 'evento' ? ''
+                : `<span>${a.entregas} entrega(s) · ${a.pendientes} por revisar · ${a.aprobadas} aprobada(s)</span>
+                   ${a.pendientes ? `<a href="revisar-reportes.html">Revisar</a>` : ''}`;
+            return `
+                <form class="actividad" data-actividad="${a.id}">
+                    <div class="resumen">
+                        <span class="ss-etiqueta ${tipo.clase}">${a.manual ? 'Solicitud manual' : tipo.nombre}${a.bimestre ? ` ${a.bimestre}` : ''}</span>
+                        ${a.para_estudiante ? `<span class="ss-etiqueta">Solo para: ${SS.esc(a.para_estudiante)}</span>` : ''}
+                        ${documentos.length ? `<span><strong>Documentos:</strong> ${documentos.map(SS.esc).join(', ')}</span>` : ''}
+                        ${entregas}
+                    </div>
+                    ${SS.archivosActividad(a.id, a.archivos, { quitar: true })}
+                    <div class="campos" style="align-items: end;">
+                        <div class="ss-campo">
+                            <label>Título</label>
+                            <input type="text" name="titulo" value="${SS.esc(a.titulo)}" required maxlength="150" aria-label="Título">
+                        </div>
+                        <div class="ss-campo">
+                            <label>${a.tipo === 'evento' ? 'Fecha' : 'Fecha límite'}</label>
+                            <input type="date" name="fecha_limite" value="${a.fecha_limite}" required aria-label="Fecha">
+                        </div>
+                        <div class="ss-campo">
+                            <label>Indicaciones</label>
+                            <input type="text" name="descripcion" value="${SS.esc(a.descripcion || '')}" maxlength="500" aria-label="Indicaciones">
+                        </div>
+                        ${a.tipo === 'reporte_bimestral' && !/^Reporte adicional/.test(a.titulo) ? `<div class="ss-campo">
+                            <label>Número de reporte</label>
+                            <select name="bimestre" aria-label="Número de reporte">${opcionesNumero(a.bimestre, a.estudiante_id)}</select>
+                        </div>` : ''}
+                        <div class="ss-campo acciones-actividad">
+                            <button class="ss-boton">Guardar cambios</button>
+                            <button type="button" class="ss-boton gris" data-ocultar="${a.oculta ? 'no' : 'si'}">${a.oculta ? 'Mostrar' : 'Ocultar'}</button>
+                            <button type="button" class="ss-boton rojo" data-eliminar data-entregas="${a.entregas || 0}">Eliminar actividad</button>
+                            <label class="ss-boton gris agregar-archivo">Adjuntar archivo
+                                <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple hidden data-adjuntar>
+                            </label>
+                        </div>
+                    </div>
+                </form>`;
+        }
+
+        async function cargar() {
+            const datos = await SS.api('/admin/actividades');
+            catalogo = datos.documentos;
+            bimestrales = datos.bimestrales;
+            ajustarTipo();
+
+            const contenedor = document.getElementById('documentos');
+            if (!contenedor.children.length) {
+                contenedor.innerHTML = catalogo.map((d) => `
+                    <label><input type="checkbox" name="documentos" value="${d.clave}" checked>
+                        ${SS.esc(d.nombre)} <small style="color: #777;">(${SS.esc(d.codigo)})</small></label>`).join('');
+            }
+
+            const nombrePeriodo = datos.periodo ? ' ' + datos.periodo.nombre : '';
+            const ocultas = datos.actividades.filter((a) => a.oculta);
+            const lista = vistaOcultas ? ocultas : datos.actividades.filter((a) => !a.oculta);
+
+            document.getElementById('titulo-lista').textContent =
+                (vistaOcultas ? 'Actividades ocultas del periodo' : 'Actividades del periodo') + nombrePeriodo;
+            document.getElementById('btn-ocultas').textContent = `Actividades ocultas (${ocultas.length})`;
+            document.getElementById('actividades').innerHTML = lista.length
+                ? lista.map(filaActividad).join('')
+                : `<div class="ss-vacio">${vistaOcultas ? 'No hay actividades ocultas.' : 'No hay actividades visibles en el periodo.'}</div>`;
+        }
+
+        formulario.addEventListener('change', (evento) => { if (['tipo', 'modo'].includes(evento.target.name)) ajustarTipo(); });
+
+        document.getElementById('para').addEventListener('change', (evento) => {
+            const especifico = evento.target.value === 'especifico';
+            document.getElementById('campo-estudiante').hidden = !especifico;
+            ajustarTipo();
+            if (especifico) document.getElementById('buscar-estudiante').focus();
+        });
+
+        let estudiantesActivos = [];
+        let coincidencias = [];
+        let resaltada = -1;
+        const buscador = document.getElementById('buscar-estudiante');
+        const opciones = document.getElementById('opciones-estudiante');
+        const elegido = document.getElementById('estudiante');
+        const normalizar = (texto) => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const etiquetaDe = (e) => `${e.nombre} · ${e.numero_control}`;
+
+        async function cargarEstudiantes() {
+            ({ estudiantes: estudiantesActivos } = await SS.api('/admin/estudiantes?estado=Activo'));
+        }
+
+        function mostrarCoincidencias() {
+            const texto = normalizar(buscador.value.trim());
+            coincidencias = estudiantesActivos
+                .filter((e) => !texto || normalizar(e.nombre).includes(texto) || normalizar(e.numero_control).includes(texto))
+                .slice(0, 8);
+            resaltada = coincidencias.length ? 0 : -1;
+            opciones.innerHTML = coincidencias.length
+                ? coincidencias.map((e, i) => `<li role="option" id="opcion-${e.id}" data-indice="${i}"${i === resaltada ? ' class="activa" aria-selected="true"' : ''}>
+                        <strong>${SS.esc(e.nombre)}</strong> <span>${SS.esc(e.numero_control)}</span></li>`).join('')
+                : '<li class="sin-resultados">No se encontró ningún estudiante activo</li>';
+            opciones.hidden = false;
+            buscador.setAttribute('aria-expanded', 'true');
+        }
+
+        function cerrarCoincidencias() {
+            opciones.hidden = true;
+            buscador.setAttribute('aria-expanded', 'false');
+        }
+
+        function elegirEstudiante(e) {
+            setTimeout(ajustarTipo, 0);
+            elegido.value = e.id;
+            buscador.value = etiquetaDe(e);
+            cerrarCoincidencias();
+        }
+
+        buscador.addEventListener('input', () => {
+            elegido.value = '';
+            ajustarTipo();
+            mostrarCoincidencias();
+        });
+        buscador.addEventListener('focus', mostrarCoincidencias);
+        buscador.addEventListener('keydown', (evento) => {
+            if (opciones.hidden || !coincidencias.length) return;
+            if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+                evento.preventDefault();
+                resaltada = (resaltada + (evento.key === 'ArrowDown' ? 1 : -1) + coincidencias.length) % coincidencias.length;
+                opciones.querySelectorAll('[data-indice]').forEach((li) => {
+                    const activa = Number(li.dataset.indice) === resaltada;
+                    li.classList.toggle('activa', activa);
+                    li.setAttribute('aria-selected', activa);
+                    if (activa) li.scrollIntoView({ block: 'nearest' });
+                });
+            } else if (evento.key === 'Enter') {
+                evento.preventDefault();
+                elegirEstudiante(coincidencias[resaltada]);
+            } else if (evento.key === 'Escape') {
+                cerrarCoincidencias();
+            }
+        });
+        opciones.addEventListener('mousedown', (evento) => {
+            const li = evento.target.closest('[data-indice]');
+            if (!li) return;
+            evento.preventDefault();
+            elegirEstudiante(coincidencias[Number(li.dataset.indice)]);
+        });
+        buscador.addEventListener('blur', () => setTimeout(cerrarCoincidencias, 100));
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            if (document.getElementById('para').value === 'especifico' && !elegido.value) {
+                buscador.focus();
+                return SS.aviso('Escribe el nombre o número de control y elige al estudiante de la lista', 'error');
+            }
+            const especifico = document.getElementById('para').value === 'especifico';
+            if (!SS.confirmarEnvio(`¿Estás segura de asignar y notificar "${document.getElementById('titulo').value}"?`,
+                especifico ? `Se enviará a: ${buscador.value}` : 'Se enviará a todos los estudiantes activos.')) return;
+            const resultado = await SS.conBoton(document.getElementById('btn-agregar'), () =>
+                SS.api('/admin/actividades', {
+                    method: 'POST',
+                    body: {
+                        tipo: formulario.tipo.value,
+                        manual: formulario.tipo.value === 'solicitud' && formulario.modo.value === 'manual',
+                        titulo: document.getElementById('titulo').value,
+                        bimestre: document.getElementById('campo-bimestre').hidden ? undefined : document.getElementById('numero-bimestre').value,
+                        fecha_limite: document.getElementById('fecha').value,
+                        descripcion: document.getElementById('descripcion').value,
+                        documentos: [...formulario.querySelectorAll('input[name="documentos"]:checked')].map((i) => i.value),
+                        destinatarios: document.getElementById('para').value,
+                        estudiante_id: document.getElementById('estudiante').value
+                    }
+                }));
+            if (resultado) {
+                const fallidos = await subirArchivos(resultado.actividad_id, archivosElegidos);
+                SS.aviso(resultado.message + (fallidos ? ` · ${fallidos} archivo(s) no se pudieron adjuntar` : ''), fallidos ? 'error' : 'exito');
+                ['titulo', 'fecha', 'descripcion'].forEach((id) => { document.getElementById(id).value = ''; });
+                archivosElegidos = [];
+                pintarElegidos();
+                cargar();
+            }
+        });
+
+        let archivosElegidos = [];
+        const selector = document.getElementById('selector-archivos');
+        const campoArchivos = document.getElementById('archivos');
+
+        function pintarElegidos() {
+            document.getElementById('archivos-elegidos').innerHTML = archivosElegidos.map((archivo, i) => `
+                <li>${SS.esc(archivo.name)} <small>(${Math.max(1, Math.round(archivo.size / 1024))} KB)</small>
+                    <button type="button" data-quitar-elegido="${i}" aria-label="Quitar ${SS.esc(archivo.name)}">Quitar</button></li>`).join('');
+        }
+
+        function agregarElegidos(lista) {
+            for (const archivo of lista) {
+                if (!/\.(pdf|docx?|jpe?g|png)$/i.test(archivo.name)) {
+                    SS.aviso(`${archivo.name}: solo se aceptan archivos Word (DOC o DOCX), PDF o imágenes (JPG, PNG)`, 'error');
+                } else if (!archivosElegidos.some((x) => x.name === archivo.name && x.size === archivo.size)) {
+                    archivosElegidos.push(archivo);
+                }
+            }
+            pintarElegidos();
+        }
+
+        campoArchivos.addEventListener('change', () => {
+            agregarElegidos(campoArchivos.files);
+            campoArchivos.value = '';
+        });
+        ['dragenter', 'dragover'].forEach((tipo) => selector.addEventListener(tipo, (evento) => {
+            evento.preventDefault();
+            selector.classList.add('arrastrando');
+        }));
+        ['dragleave', 'drop'].forEach((tipo) => selector.addEventListener(tipo, () => selector.classList.remove('arrastrando')));
+        selector.addEventListener('drop', (evento) => {
+            evento.preventDefault();
+            agregarElegidos(evento.dataTransfer.files);
+        });
+        document.getElementById('archivos-elegidos').addEventListener('click', (evento) => {
+            const quitar = evento.target.closest('[data-quitar-elegido]');
+            if (!quitar) return;
+            archivosElegidos.splice(Number(quitar.dataset.quitarElegido), 1);
+            pintarElegidos();
+        });
+
+        async function subirArchivos(actividadId, archivos) {
+            let fallidos = 0;
+            for (const archivo of archivos) {
+                const datos = new FormData();
+                datos.append('archivo', archivo);
+                try {
+                    await SS.api(`/admin/actividades/${actividadId}/archivos`, { method: 'POST', body: datos });
+                } catch (error) {
+                    fallidos++;
+                    SS.aviso(`${archivo.name}: ${error.message}`, 'error');
+                }
+            }
+            return fallidos;
+        }
+
+        {
+            const lista = document.getElementById('actividades');
+            lista.addEventListener('change', async (evento) => {
+                const campo = evento.target.closest('[data-adjuntar]');
+                if (!campo || !campo.files.length) return;
+                const fila = campo.closest('[data-actividad]');
+                const fallidos = await subirArchivos(fila.dataset.actividad, campo.files);
+                if (!fallidos) SS.aviso('Archivo(s) adjuntado(s)');
+                cargar().catch((error) => SS.aviso(error.message, 'error'));
+            });
+            lista.addEventListener('click', async (evento) => {
+                const quitar = evento.target.closest('[data-quitar-archivo]');
+                if (!quitar) return;
+                const fila = quitar.closest('[data-actividad]');
+                if (!confirm('¿Quitar este archivo de la actividad? Los estudiantes ya no podrán descargarlo.')) return;
+                const resultado = await SS.conBoton(quitar, () =>
+                    SS.api(`/admin/actividades/${fila.dataset.actividad}/archivos/${quitar.dataset.quitarArchivo}`, { method: 'DELETE' }));
+                if (!resultado) return;
+                SS.aviso(resultado.message);
+                cargar().catch((error) => SS.aviso(error.message, 'error'));
+            });
+            lista.addEventListener('click', async (evento) => {
+                const boton = evento.target.closest('[data-eliminar]');
+                if (!boton) return;
+                const fila = boton.closest('[data-actividad]');
+                const titulo = fila.titulo.value;
+                const entregas = Number(boton.dataset.entregas) || 0;
+                const aviso = `⚠ ¿Estás segura de eliminar la actividad "${titulo}"?\n\n`
+                    + (entregas
+                        ? `También se borrarán las ${entregas} entrega(s) de los estudiantes (sus documentos, revisiones y observaciones); si eran reportes aprobados, se les descontarán esas horas.\n\n`
+                        : 'Los estudiantes dejarán de verla.\n\n')
+                    + 'Esta acción no se puede deshacer.';
+                if (!confirm(aviso)) return;
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api(`/admin/actividades/${fila.dataset.actividad}`, { method: 'DELETE' }));
+                if (!resultado) return;
+                SS.aviso(resultado.message);
+                cargar().catch((error) => SS.aviso(error.message, 'error'));
+            });
+            lista.addEventListener('submit', async (evento) => {
+                evento.preventDefault();
+                const fila = evento.target;
+                const resultado = await SS.conBoton(fila.querySelector('button'), () =>
+                    SS.api(`/admin/actividades/${fila.dataset.actividad}`, {
+                        method: 'PUT',
+                        body: {
+                            titulo: fila.titulo.value, fecha_limite: fila.fecha_limite.value, descripcion: fila.descripcion.value,
+                            ...(fila.bimestre ? { bimestre: fila.bimestre.value } : {})
+                        }
+                    }));
+                if (resultado) { SS.aviso(resultado.message); cargar(); }
+            });
+            lista.addEventListener('click', async (evento) => {
+                const boton = evento.target.closest('[data-ocultar]');
+                if (!boton) return;
+                const fila = boton.closest('[data-actividad]');
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api(`/admin/actividades/${fila.dataset.actividad}/oculta`, {
+                        method: 'PUT', body: { oculta: boton.dataset.ocultar === 'si' }
+                    }));
+                if (!resultado) return;
+                SS.aviso(resultado.message);
+                cargar().catch((error) => SS.aviso(error.message, 'error'));
+            });
+        }
+
+        if (sesion) {
+            ajustarTipo();
+            cargar().catch((error) => SS.aviso(error.message, 'error'));
+            if (!vistaOcultas) cargarEstudiantes().catch((error) => SS.aviso(error.message, 'error'));
+        }
+    </script>
+    <script src="/script.js"></script>
+
+</body>
+</html>

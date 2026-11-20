@@ -3,11 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cartas de Liberación - Personal</title>
+    <title>Constancia de Terminación - Personal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../styles.css">
     <style>
+        .fechas-constancia { display: block; font-size: 12px; color: #555; margin-top: 4px; }
+        .acciones-constancia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .caja-constancia { max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; }
+        .campos-constancia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+        .campos-constancia .ancho { grid-column: 1 / -1; }
+        #c-departamento, #c-oficio, #c-desempeno { text-transform: uppercase; }
+        .filtros-liberados { align-items: center; }
+        .filtros-liberados .fl-fecha { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+        .filtros-liberados .fl-fecha input { flex: none; min-width: 0; }        .campos-constancia .dos { grid-column: span 2; }
+        .campos-constancia textarea { width: 100%; resize: vertical; padding: 8px 10px; border: 1px solid #ccd; border-radius: 8px; font: inherit; }
+        .campos-constancia label small { font-weight: 400; color: #666; }
+        .nota-constancia { font-size: 13px; color: #555; margin-bottom: 10px; }
+        @media (max-width: 560px) { .campos-constancia .dos { grid-column: 1 / -1; } }
+        @media (max-width: 560px) { .campos-constancia { grid-template-columns: 1fr; } }
+        .automaticos { margin-bottom: 12px; font-size: 13px; background: #f5f6fb; border-radius: 8px; padding: 8px 12px; }
+        .automaticos summary { cursor: pointer; font-weight: 600; color: #1a237e; }
+        .automaticos dl { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; }
+        .automaticos dd { overflow-wrap: anywhere; }
+        @media (max-width: 560px) { .automaticos dl { grid-template-columns: 1fr; } .automaticos dd { margin-bottom: 6px; } }
+        .automaticos dt { color: #555; }
+        .automaticos dd { margin: 0; }
         .module-container { max-width: 1200px; margin: 0 auto; padding: 24px; }
         .module-header {
             display: flex;
@@ -146,156 +167,456 @@
         }
         .badge-liberacion.completado { background: #e8f5e9; color: #2e7d32; }
         .badge-liberacion.pendiente { background: #fff3e0; color: #e65100; }
+        .badge-liberacion.revision { background: #e3f2fd; color: #0d47a1; }
+        .btn-accion:not(.primary):not(.success):not(.danger) { background: #e8eaf6; color: #1a237e; }
+        .btn-accion.danger { background: #c62828; color: white; }
+        .btn-accion.danger:hover { background: #b71c1c; }
     </style>
 </head>
 <body>
 
-    <header class="page-header personal-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Ing. Isaac Aquino Aquino</span>
-                <span class="user-role personal-role">Coordinador</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📜 Cartas de Liberación</h2>
+                <h2>Constancia de Terminación</h2>
                 <a href="../../personal.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
-            <div class="cartas-actions">
-                <div class="carta-tool">
-                    <h3>📄 Generar Carta Individual</h3>
-                    <div class="form-group">
-                        <label>Seleccionar estudiante</label>
-                        <select id="estudiante-carta">
-                            <option value="21620233">21620233 - Antonia Martínez</option>
-                            <option value="21620245">21620245 - Luis Pérez</option>
-                            <option value="21620267">21620267 - María García</option>
-                            <option value="21620289">21620289 - Carlos Sánchez</option>
-                        </select>
-                    </div>
-                    <button class="btn-carta primary" onclick="generarCartaIndividual()">
-                        <i class="fas fa-file-pdf"></i> Generar Carta
-                    </button>
-                </div>
-                <div class="carta-tool">
-                    <h3>📦 Generar en Lote</h3>
-                    <div class="form-group">
-                        <label>Seleccionar grupo</label>
-                        <select id="grupo-cartas">
-                            <option value="todos">Todos los liberados (89)</option>
-                            <option value="pendientes">Pendientes de liberación (45)</option>
-                            <option value="bimestre">Completaron este bimestre (23)</option>
-                        </select>
-                    </div>
-                    <button class="btn-carta blue" onclick="generarCartaLote()">
-                        <i class="fas fa-print"></i> Generar Lote
-                    </button>
-                </div>
+            <h3 class="section-title">Listos para liberación</h3>
+            <p style="font-size: 14px; color: #555; margin-bottom: 12px;">
+                Estudiantes activos con las horas completas y todos sus reportes bimestrales aprobados.
+            </p>
+            <div style="overflow-x: auto; margin-bottom: 28px;">
+                <table class="tabla-cartas">
+                    <thead>
+                        <tr><th>No. Control</th><th>Estudiante</th><th>Carrera</th><th>Horas</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="tabla-elegibles"></tbody>
+                </table>
             </div>
 
-            <!-- Tabla de estudiantes liberados -->
-            <h3 class="section-title">📋 Estudiantes Liberados</h3>
-            <table class="tabla-cartas">
-                <thead>
-                    <tr>
-                        <th>No. Control</th>
-                        <th>Estudiante</th>
-                        <th>Fecha de liberación</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>21620267</td>
-                        <td>María García López</td>
-                        <td>05/10/2026</td>
-                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
-                        <td>
-                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de María')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de María')"><i class="fas fa-download"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620291</td>
-                        <td>Ana Martínez Flores</td>
-                        <td>12/10/2026</td>
-                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
-                        <td>
-                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Ana')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Ana')"><i class="fas fa-download"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620112</td>
-                        <td>Pedro Ramírez Torres</td>
-                        <td>20/09/2026</td>
-                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
-                        <td>
-                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Pedro')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Pedro')"><i class="fas fa-download"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620145</td>
-                        <td>Laura Méndez Cruz</td>
-                        <td>15/08/2026</td>
-                        <td><span class="badge-liberacion completado">✅ Liberado</span></td>
-                        <td>
-                            <button class="btn-accion primary" onclick="alert('👁️ Ver carta de Laura')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-accion success" onclick="alert('📄 Descargar carta de Laura')"><i class="fas fa-download"></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <h3 class="section-title">Estudiantes Liberados</h3>
+            <div class="ss-filtros filtros-liberados">
+                <input type="search" id="fl-busqueda" placeholder="Buscar por nombre o número de control" aria-label="Buscar estudiante liberado">
+                <select id="fl-carrera" aria-label="Filtrar por carrera"><option value="">Todas las carreras</option></select>
+                <select id="fl-constancia" aria-label="Filtrar por estado de la Constancia de Terminación">
+                    <option value="">Todas las constancias</option>
+                    <option value="sin">Sin constancia</option>
+                    <option value="generada">Falta fecha para recogerla</option>
+                    <option value="por_subir">Esperando que la suba</option>
+                    <option value="vencida">Esperando que la suba (vencida)</option>
+                    <option value="subida">Subida: por revisar</option>
+                    <option value="con_observaciones">Con observaciones</option>
+                    <option value="aprobada">Aprobada</option>
+                </select>
+                <select id="fl-tipo" aria-label="Filtrar por cómo se hizo la constancia">
+                    <option value="">Hecha en el sistema o por mi cuenta</option>
+                    <option value="sistema">Hecha en el sistema</option>
+                    <option value="manual">Hecha por mi cuenta</option>
+                </select>
+                <label class="fl-fecha">Liberados desde <input type="date" id="fl-desde"></label>
+                <label class="fl-fecha">hasta <input type="date" id="fl-hasta"></label>
+                <button type="button" class="ss-boton gris" id="fl-limpiar">Limpiar filtros</button>
+            </div>
+            <p class="total" id="fl-total" role="status" style="margin: -6px 0 10px; font-size: 13px; color: #555;"></p>
+            <div style="overflow-x: auto;">
+                <table class="tabla-cartas">
+                    <thead>
+                        <tr><th>No. Control</th><th>Estudiante</th><th>Fecha de liberación</th><th>Estado</th><th>Constancia de Terminación</th></tr>
+                    </thead>
+                    <tbody id="tabla-liberados"></tbody>
+                </table>
+            </div>
         </div>
     </main>
 
+    <div class="ss-modal" id="modal-constancia" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-constancia">
+        <form class="ss-modal-caja caja-constancia" id="form-constancia">
+            <h3 id="titulo-constancia">Datos para generar la Constancia de Terminación</h3>
+            <p id="alumno-constancia" style="margin-bottom: 4px;"></p>
+            <p class="nota-constancia">Revisa los datos del estudiante (se llenan solos con su expediente y su solicitud) y completa los que faltan.</p>
+            <div class="campos-constancia">
+                <div class="ss-campo dos">
+                    <label for="c-departamento">(1) Departamento responsable</label>
+                    <input type="text" id="c-departamento" required maxlength="150">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-oficio">(2) No. de oficio</label>
+                    <input type="text" id="c-oficio" required maxlength="60" pattern="^\s*[Gg][Tt][Vv]/\S.*$" title="Completa el número de oficio después de GTV/ (ejemplo: GTV/113/2026)">
+                </div>
+                <div class="ss-campo ancho">
+                    <label for="c-nombre">(3) Nombre del prestante de Servicio Social <small id="c-articulo"></small></label>
+                    <input type="text" id="c-nombre" required maxlength="200">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-numero_control">(4) Número de control</label>
+                    <input type="text" id="c-numero_control" required maxlength="20">
+                </div>
+                <div class="ss-campo dos">
+                    <label for="c-carrera">(5) Carrera que se encuentra cursando</label>
+                    <input type="text" id="c-carrera" required maxlength="200">
+                </div>
+                <div class="ss-campo ancho">
+                    <label for="c-dependencia">(6) Dependencia u organismo donde realizó su Servicio Social</label>
+                    <input type="text" id="c-dependencia" required maxlength="200">
+                </div>
+                <div class="ss-campo ancho">
+                    <label for="c-actividades">(7) Actividades que desarrolló</label>
+                    <textarea id="c-actividades" required maxlength="1500" rows="4" placeholder="Escribe las actividades enumeradas, en el mismo orden en que aparecen en la Solicitud de Servicio Social del estudiante. Ejemplo: 1. Elaboración del formulario para la recopilación de datos. 2. Inscripción de los alumnos al club. 3. Creación de la base de datos de los alumnos inscritos"></textarea>
+                </div>
+                <div class="ss-campo">
+                    <label for="c-fecha_inicio">(8) Fecha de inicio</label>
+                    <input type="text" id="c-fecha_inicio" required maxlength="60">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-fecha_termino">(9) Fecha de terminación</label>
+                    <input type="text" id="c-fecha_termino" required maxlength="60">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-desempeno">(10) Nivel de desempeño</label>
+                    <select id="c-desempeno" required></select>
+                </div>
+                <div class="ss-campo ancho">
+                    <label for="c-ciudad">(11) Ciudad, Estado</label>
+                    <input type="text" id="c-ciudad" required maxlength="150">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-dia">(12) Día</label>
+                    <input type="number" id="c-dia" min="1" max="31" required>
+                </div>
+                <div class="ss-campo">
+                    <label for="c-mes">(13) Mes</label>
+                    <select id="c-mes" required></select>
+                </div>
+                <div class="ss-campo">
+                    <label for="c-anio">(14) Año</label>
+                    <input type="number" id="c-anio" min="2000" max="2100" required>
+                </div>
+                <div class="ss-campo">
+                    <label for="c-puesto_jefe">(15) Cargo</label>
+                    <select id="c-puesto_jefe">
+                        <option value="JEFE">JEFE</option>
+                        <option value="JEFA">JEFA</option>
+                    </select>
+                </div>
+                <div class="ss-campo dos">
+                    <label for="c-nombre_jefe">(15) Nombre del Jefe(a) del Depto. de Gestión Tecnológica y Vinculación</label>
+                    <input type="text" id="c-nombre_jefe" required maxlength="150">
+                </div>
+                <div class="ss-campo">
+                    <label for="c-puesto-director">(16) Cargo</label>
+                    <select id="c-puesto-director">
+                        <option value="DIRECTOR">DIRECTOR</option>
+                        <option value="DIRECTORA">DIRECTORA</option>
+                    </select>
+                </div>
+                <div class="ss-campo dos">
+                    <label for="c-director">(16) Nombre del Director(a) del Plantel</label>
+                    <input type="text" id="c-director" required maxlength="150" placeholder="Aparecerá en mayúsculas sobre la línea de firma">
+                </div>
+            </div>
+            <div class="ss-modal-acciones">
+                <button type="button" class="ss-boton gris" id="cancelar-constancia">Cancelar</button>
+                <button type="submit" class="ss-boton verde" id="descargar-constancia">Generar y descargar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="ss-modal" id="modal-fechas" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-fechas">
+        <form class="ss-modal-caja" id="form-fechas">
+            <h3 id="titulo-fechas">Entrega de la Constancia de Terminación</h3>
+            <p id="alumno-fechas" style="font-weight: 600; margin-bottom: 8px;"></p>
+            <p id="nota-manual" hidden style="font-size: 13px; color: #555; margin-bottom: 8px;">Hiciste su Constancia de Terminación por tu cuenta. Al guardar, su Servicio Social quedará liberado, pasará a Estudiantes Liberados y se le avisará que pase por su constancia y la suba escaneada.</p>
+            <div class="ss-campo">
+                <label for="f-recoger">Fecha en que puede pasar por su constancia</label>
+                <input type="date" id="f-recoger" required>
+            </div>
+            <div class="ss-campo">
+                <label for="f-limite">Fecha límite para subirla escaneada (solo PDF)</label>
+                <input type="date" id="f-limite" required>
+            </div>
+            <p style="font-size: 13px; color: #555;">Se le avisará al estudiante. Si no la sube, el sistema le recordará antes de la fecha límite y después de ella.</p>
+            <div class="ss-modal-acciones">
+                <button type="button" class="ss-boton gris" id="cancelar-fechas">Después</button>
+                <button type="submit" class="ss-boton verde" id="guardar-fechas">Guardar y avisar al estudiante</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
     <script>
-        function generarCartaIndividual() {
-            const select = document.getElementById('estudiante-carta');
-            const estudiante = select.options[select.selectedIndex].text;
-            const btn = document.querySelector('.carta-tool .btn-carta.primary');
-            
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
-            btn.disabled = true;
+        const sesion = SS.iniciarPagina('administrador');
 
-            setTimeout(() => {
-                alert(`📄 Carta de liberación generada para:\n\n✅ ${estudiante}\n\n📌 La carta está lista para descargar.`);
-                btn.innerHTML = '<i class="fas fa-file-pdf"></i> Generar Carta';
-                btn.disabled = false;
-            }, 1500);
+        async function cargar() {
+            const { elegibles, liberados } = await SS.api('/admin/liberaciones');
+
+            document.getElementById('tabla-elegibles').innerHTML = elegibles.length
+                ? elegibles.map((e) => `
+                    <tr>
+                        <td>${SS.esc(e.numero_control)}</td>
+                        <td><a href="expediente.html?id=${e.id}">${SS.esc(e.nombre)}</a></td>
+                        <td>${SS.esc(e.carrera)}</td>
+                        <td>${e.horas_acumuladas}/${e.horas_requeridas}</td>
+                        <td>
+                            <div class="acciones-constancia">
+                                <button class="btn-accion success" data-liberar="${e.id}" data-nombre="${SS.esc(e.nombre)}">
+                                    Llenar datos y generar constancia
+                                </button>
+                                <button class="btn-accion" data-manual="${e.id}" data-nombre="${SS.esc(e.nombre)}"
+                                    title="Si hiciste la constancia por tu cuenta (por ejemplo, si cambió el formato en línea)">
+                                    Constancia hecha por mi cuenta
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`).join('')
+                : '<tr><td colspan="5" class="ss-vacio">Por ahora ningún estudiante cumple todos los requisitos.</td></tr>';
+
+            todosLiberados = liberados;
+            const carreras = document.getElementById('fl-carrera');
+            const elegida = carreras.value;
+            carreras.innerHTML = '<option value="">Todas las carreras</option>'
+                + [...new Set(liberados.map((e) => e.carrera).filter(Boolean))].sort()
+                    .map((c) => `<option${c === elegida ? ' selected' : ''}>${SS.esc(c)}</option>`).join('');
+            pintarLiberados();
         }
 
-        function generarCartaLote() {
-            const select = document.getElementById('grupo-cartas');
-            const grupo = select.options[select.selectedIndex].text;
-            const btn = document.querySelector('.carta-tool .btn-carta.blue');
-            
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando lote...';
-            btn.disabled = true;
-
-            setTimeout(() => {
-                alert(`📦 Lote de cartas generado:\n\n✅ ${grupo}\n\n📌 Se han generado ${Math.floor(Math.random() * 30) + 10} cartas.`);
-                btn.innerHTML = '<i class="fas fa-print"></i> Generar Lote';
-                btn.disabled = false;
-            }, 2000);
+        let todosLiberados = [];
+        const hoyISO = () => new Date().toISOString().slice(0, 10);
+        function pasaFiltros(e) {
+            const valor = (id) => document.getElementById(id).value;
+            const texto = valor('fl-busqueda').trim().toLowerCase();
+            if (texto && !`${e.nombre} ${e.numero_control}`.toLowerCase().includes(texto)) return false;
+            if (valor('fl-carrera') && e.carrera !== valor('fl-carrera')) return false;
+            const estado = valor('fl-constancia');
+            if (estado === 'sin' && e.constancia_estatus) return false;
+            if (estado === 'vencida' && !(e.constancia_estatus === 'por_subir' && e.constancia_limite && e.constancia_limite < hoyISO())) return false;
+            if (estado && !['sin', 'vencida'].includes(estado) && e.constancia_estatus !== estado) return false;
+            if (valor('fl-tipo') === 'manual' && !e.constancia_manual) return false;
+            if (valor('fl-tipo') === 'sistema' && (!e.constancia_estatus || e.constancia_manual)) return false;
+            if (valor('fl-desde') && e.fecha_liberacion < valor('fl-desde')) return false;
+            if (valor('fl-hasta') && e.fecha_liberacion > valor('fl-hasta')) return false;
+            return true;
         }
+        function pintarLiberados() {
+            const liberados = todosLiberados.filter(pasaFiltros);
+            const total = document.getElementById('fl-total');
+            total.textContent = todosLiberados.length
+                ? (liberados.length === todosLiberados.length
+                    ? `${todosLiberados.length} estudiante(s) liberado(s)`
+                    : `Mostrando ${liberados.length} de ${todosLiberados.length} estudiante(s) liberado(s)`)
+                : '';
+            document.getElementById('tabla-liberados').innerHTML = liberados.length
+                ? liberados.map((e) => `
+                    <tr>
+                        <td>${SS.esc(e.numero_control)}</td>
+                        <td><a href="expediente.html?id=${e.id}">${SS.esc(e.nombre)}</a></td>
+                        <td>${SS.fechaCorta(e.fecha_liberacion)}</td>
+                        <td><span class="badge-liberacion completado">Liberado</span></td>
+                        <td>${celdaConstancia(e)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="5" class="ss-vacio">${todosLiberados.length ? 'Ningún estudiante liberado coincide con los filtros.' : 'Aún no hay estudiantes liberados.'}</td></tr>`;
+        }
+        ['fl-busqueda', 'fl-carrera', 'fl-constancia', 'fl-tipo', 'fl-desde', 'fl-hasta'].forEach((id) =>
+            document.getElementById(id).addEventListener(id === 'fl-busqueda' ? 'input' : 'change', pintarLiberados));
+        document.getElementById('fl-limpiar').addEventListener('click', () => {
+            ['fl-busqueda', 'fl-carrera', 'fl-constancia', 'fl-tipo', 'fl-desde', 'fl-hasta'].forEach((id) => { document.getElementById(id).value = ''; });
+            pintarLiberados();
+        });
+
+        const ESTADOS_CONSTANCIA = {
+            generada: ['Falta fecha para recogerla', 'pendiente'],
+            por_subir: ['Esperando que la suba', 'pendiente'],
+            subida: ['Subida: por revisar', 'revision'],
+            con_observaciones: ['Con observaciones', 'pendiente'],
+            aprobada: ['Aprobada', 'completado']
+        };
+        function celdaConstancia(e) {
+            const datos = `data-id="${e.id}" data-nombre="${SS.esc(e.nombre)}"`;
+            if (!e.constancia_estatus) {
+                return `<div class="acciones-constancia"><button class="btn-accion primary" data-constancia="${e.id}" data-nombre="${SS.esc(e.nombre)}" title="Llenar y descargar la Constancia de Terminación (TecNM-VI-PO-002-05)">Generar constancia</button>
+                    <button class="btn-accion" ${datos} data-regresar title="Aún no tiene constancia: vuelve a la lista de Listos para liberación">Regresar a Listos para liberación</button></div>`;
+            }
+            const [texto, clase] = ESTADOS_CONSTANCIA[e.constancia_estatus];
+            const fechas = e.constancia_recoger
+                ? `<small class="fechas-constancia">Recoger: ${SS.fechaCorta(e.constancia_recoger)} · Subir antes del ${SS.fechaCorta(e.constancia_limite)}</small>` : '';
+            const b = [];
+            if (!e.constancia_manual) b.push(`<button class="btn-accion primary" data-constancia="${e.id}" data-nombre="${SS.esc(e.nombre)}">Editar constancia</button>`);
+            if (['generada', 'por_subir', 'con_observaciones'].includes(e.constancia_estatus)) {
+                b.push(`<button class="btn-accion" ${datos} data-fechas>${e.constancia_recoger ? 'Cambiar fechas' : 'Fecha para recogerla'}</button>`);
+            }
+            if (e.constancia_archivo) b.push(`<button class="btn-accion" ${datos} data-ver-pdf>Ver PDF</button>`);
+            if (e.constancia_estatus === 'subida') {
+                b.push(`<button class="btn-accion success" ${datos} data-revisar="aprobada">Aprobar</button>`);
+                b.push(`<button class="btn-accion danger" ${datos} data-revisar="con_observaciones">Devolver</button>`);
+            }
+            if (['por_subir', 'con_observaciones'].includes(e.constancia_estatus)) b.push(`<button class="btn-accion" ${datos} data-recordar>Recordar</button>`);
+            b.push(`<button class="btn-accion danger" ${datos} data-eliminar>Eliminar constancia</button>`);
+            const hechaAparte = e.constancia_manual ? '<small class="fechas-constancia">Constancia hecha por la oficina por su cuenta</small>' : '';
+            return `<span class="badge-liberacion ${clase}">${texto}</span>${hechaAparte}${fechas}<div class="acciones-constancia">${b.join('')}</div>`;
+        }
+
+        function cerrarAlTocarFondo(modal, cerrar) {
+            let empezoEnFondo = false;
+            modal.addEventListener('mousedown', (evento) => { empezoEnFondo = evento.target === modal; });
+            modal.addEventListener('click', (evento) => {
+                const recienAbierto = Date.now() - (Number(modal.dataset.abierto) || 0) < 600;
+                if (evento.target === modal && empezoEnFondo && !recienAbierto) cerrar();
+                empezoEnFondo = false;
+            });
+        }
+        const abrirModal = (modal) => { modal.dataset.abierto = String(Date.now()); modal.hidden = false; };
+
+        const modalConstancia = document.getElementById('modal-constancia');
+        const EDITABLES = ['departamento', 'oficio', 'nombre', 'numero_control', 'carrera', 'dependencia', 'actividades', 'fecha_inicio', 'fecha_termino', 'nombre_jefe', 'puesto_jefe'];
+        let constanciaDe = null;
+
+        async function abrirConstancia(id, nombre, liberar) {
+            const datos = await SS.api(`/admin/constancia-terminacion/${id}`);
+            constanciaDe = { id, nombre, liberar };
+            const a = datos.automaticos;
+            const c = datos.capturados;
+            document.getElementById('alumno-constancia').innerHTML = liberar
+                ? `<strong>${SS.esc(nombre)}</strong> · al generarla se liberará su Servicio Social.`
+                : `<strong>${SS.esc(nombre)}</strong>`;
+            document.getElementById('c-articulo').textContent = `(se escribirá "${a.articulo} C." según su sexo)`;
+            EDITABLES.forEach((clave) => { document.getElementById(`c-${clave}`).value = a[clave] || ''; });
+            const oficio = document.getElementById('c-oficio');
+            oficio.value = /^GTV\//i.test(a.oficio || '') ? a.oficio.toUpperCase() : 'GTV/';
+            document.getElementById('c-desempeno').innerHTML = datos.desempenos.map((d) => `<option${d === c.desempeno ? ' selected' : ''}>${d}</option>`).join('');
+            document.getElementById('c-mes').innerHTML = datos.meses.map((m) => `<option value="${m}"${m === c.mes ? ' selected' : ''}>${m}</option>`).join('');
+            document.getElementById('c-ciudad').value = c.ciudad || '';
+            document.getElementById('c-dia').value = c.dia;
+            document.getElementById('c-anio').value = c.anio;
+            document.getElementById('c-director').value = c.director_nombre || '';
+            document.getElementById('c-puesto-director').value = c.director_puesto;
+            document.getElementById('descargar-constancia').textContent = liberar ? 'Liberar, generar y descargar' : 'Generar y descargar';
+            abrirModal(modalConstancia);
+            const vacio = [...modalConstancia.querySelectorAll('input[required], textarea[required]')].find((x) => !x.value || (x === oficio && !oficio.checkValidity()));
+            (vacio || document.getElementById('c-desempeno')).focus();
+            if (vacio === oficio) oficio.setSelectionRange(oficio.value.length, oficio.value.length);
+        }
+        const cerrarConstancia = () => { modalConstancia.hidden = true; constanciaDe = null; };
+
+        document.getElementById('tabla-elegibles').addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-liberar]');
+            if (boton) SS.conBoton(boton, () => abrirConstancia(boton.dataset.liberar, boton.dataset.nombre, true));
+            const manual = evento.target.closest('[data-manual]');
+            if (manual) abrirFechas(manual.dataset.manual, manual.dataset.nombre, true);
+        });
+        document.getElementById('tabla-liberados').addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-constancia]');
+            if (boton) SS.conBoton(boton, () => abrirConstancia(boton.dataset.constancia, boton.dataset.nombre, false));
+        });
+        document.getElementById('cancelar-constancia').addEventListener('click', cerrarConstancia);
+        cerrarAlTocarFondo(modalConstancia, cerrarConstancia);
+        document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape' && !modalConstancia.hidden) cerrarConstancia(); });
+
+        document.getElementById('form-constancia').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const { id, nombre, liberar } = constanciaDe;
+            if (liberar && !SS.confirmarEnvio(`¿Estás segura de liberar el Servicio Social de ${nombre} y generar su Constancia de Terminación?`,
+                'Se le notificará. Esta acción no se puede deshacer.')) return;
+            const cuerpo = {
+                desempeno: document.getElementById('c-desempeno').value,
+                ciudad: document.getElementById('c-ciudad').value,
+                dia: document.getElementById('c-dia').value,
+                mes: document.getElementById('c-mes').value,
+                anio: document.getElementById('c-anio').value,
+                director_nombre: document.getElementById('c-director').value,
+                director_puesto: document.getElementById('c-puesto-director').value
+            };
+            EDITABLES.forEach((clave) => { cuerpo[clave] = document.getElementById(`c-${clave}`).value; });
+            const boton = document.getElementById('descargar-constancia');
+            const archivo = await SS.conBoton(boton, async () => {
+                if (liberar) await SS.api(`/admin/liberaciones/${id}`, { method: 'POST' });
+                return SS.api(`/admin/constancia-terminacion/${id}`, { method: 'POST', body: cuerpo, blob: true });
+            });
+            if (!archivo) return;
+            const enlace = document.createElement('a');
+            enlace.href = URL.createObjectURL(archivo);
+            enlace.download = `TecNM-VI-PO-002-05 Constancia de Terminación - ${nombre}.docx`;
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+            setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+            SS.aviso(liberar ? `Servicio Social de ${nombre} liberado; Constancia de Terminación descargada` : 'Constancia de Terminación generada y descargada');
+            cerrarConstancia();
+            await cargar();
+            abrirFechas(id, nombre);
+        });
+
+        const modalFechas = document.getElementById('modal-fechas');
+        let fechasDe = null;
+        const sumarDias = (iso, dias) => { const f = new Date(iso + 'T12:00:00'); f.setDate(f.getDate() + dias); return f.toISOString().slice(0, 10); };
+        async function abrirFechas(id, nombre, manual = false) {
+            const { guardada } = manual ? { guardada: null } : await SS.api(`/admin/constancia-terminacion/${id}`);
+            fechasDe = { id, nombre, manual };
+            document.getElementById('titulo-fechas').textContent = manual ? 'Constancia hecha por mi cuenta' : 'Entrega de la Constancia de Terminación';
+            document.getElementById('nota-manual').hidden = !manual;
+            document.getElementById('guardar-fechas').textContent = manual ? 'Liberar y avisar al estudiante' : 'Guardar y avisar al estudiante';
+            const hoy = new Date().toISOString().slice(0, 10);
+            document.getElementById('alumno-fechas').textContent = nombre;
+            document.getElementById('f-recoger').value = (guardada && guardada.fecha_recoger) || sumarDias(hoy, 3);
+            document.getElementById('f-limite').value = (guardada && guardada.fecha_limite) || sumarDias(hoy, 13);
+            abrirModal(modalFechas);
+            document.getElementById('f-recoger').focus();
+        }
+        const cerrarFechas = () => { modalFechas.hidden = true; fechasDe = null; };
+        document.getElementById('cancelar-fechas').addEventListener('click', cerrarFechas);
+        cerrarAlTocarFondo(modalFechas, cerrarFechas);
+        document.getElementById('form-fechas').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const cuerpo = { fecha_recoger: document.getElementById('f-recoger').value, fecha_limite: document.getElementById('f-limite').value };
+            if (fechasDe.manual && !SS.confirmarEnvio(`¿Estás segura de liberar el Servicio Social de ${fechasDe.nombre} con la constancia que hiciste por tu cuenta?`,
+                'Se le notificará que pase por su Constancia de Terminación y la suba escaneada en PDF.')) return;
+            const resultado = await SS.conBoton(document.getElementById('guardar-fechas'), () => fechasDe.manual
+                ? SS.api(`/admin/constancia-terminacion/${fechasDe.id}/manual`, { method: 'POST', body: cuerpo })
+                : SS.api(`/admin/constancia-terminacion/${fechasDe.id}/entrega`, { method: 'PUT', body: cuerpo }));
+            if (!resultado) return;
+            SS.aviso(resultado.message);
+            cerrarFechas();
+            cargar();
+        });
+
+        document.getElementById('tabla-liberados').addEventListener('click', async (evento) => {
+            const boton = evento.target.closest('[data-id]');
+            if (!boton) return;
+            const { id, nombre } = boton.dataset;
+            if ('fechas' in boton.dataset) return abrirFechas(id, nombre);
+            if ('verPdf' in boton.dataset) return SS.abrirArchivo(null, `/constancia-terminacion/${id}/archivo`);
+            let peticion = null;
+            if ('regresar' in boton.dataset) {
+                if (!SS.confirmarEnvio(`¿Estás segura de regresar a ${nombre} a Listos para liberación?`,
+                    'Dejará de estar liberado y se quitará el aviso de liberación que recibió. Después podrás liberarlo generando su Constancia de Terminación.')) return;
+                peticion = () => SS.api(`/admin/liberaciones/${id}`, { method: 'DELETE' });
+            } else if ('eliminar' in boton.dataset) {
+                if (!confirm(`⚠ ¿Estás segura de eliminar la Constancia de Terminación de ${nombre}?\n\nSe borrarán los datos con que se llenó y la copia escaneada que haya subido. El estudiante sigue liberado. Esta acción no se puede deshacer.`)) return;
+                peticion = () => SS.api(`/admin/constancia-terminacion/${id}`, { method: 'DELETE' });
+            } else if ('recordar' in boton.dataset) {
+                if (!SS.confirmarEnvio(`¿Estás segura de recordarle a ${nombre} que suba su Constancia de Terminación?`)) return;
+                peticion = () => SS.api(`/admin/constancia-terminacion/${id}/recordatorio`, { method: 'POST' });
+            } else if (boton.dataset.revisar) {
+                const aprobar = boton.dataset.revisar === 'aprobada';
+                let comentarios = '';
+                if (!aprobar) {
+                    comentarios = prompt(`¿Qué debe corregir ${nombre} en su constancia escaneada?`) || '';
+                    if (!comentarios.trim()) return;
+                } else if (!SS.confirmarEnvio(`¿Estás segura de aprobar la Constancia de Terminación de ${nombre}?`)) return;
+                peticion = () => SS.api(`/admin/constancia-terminacion/${id}/revision`, { method: 'POST', body: { resultado: boton.dataset.revisar, comentarios } });
+            }
+            if (!peticion) return;
+            const resultado = await SS.conBoton(boton, peticion);
+            if (resultado) { SS.aviso(resultado.message); cargar(); }
+        });
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
     </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes Registrados - Personal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .module-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .acciones-encabezado {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-volver-modulo {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver-modulo:hover {
+            background: #1b5e20;
+        }
+        .btn-volver-modulo.secundario {
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+        .btn-volver-modulo.secundario:hover {
+            background: #c8e6c9;
+        }
+        .total {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
+
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>Estudiantes Registrados</h2>
+                <div class="acciones-encabezado">
+                    <a href="registrar-estudiante.html" class="btn-volver-modulo secundario">+ Registrar estudiante</a>
+                    <a href="../../personal.html" class="btn-volver-modulo">
+                        <i class="fas fa-arrow-left"></i> Atrás
+                    </a>
+                </div>
+            </div>
+
+            <section class="recent-students">
+                <div class="ss-filtros">
+                    <input type="search" id="filtro-busqueda" placeholder="Buscar por nombre o número de control" aria-label="Buscar estudiante">
+                    <select id="filtro-carrera" aria-label="Filtrar por carrera"><option value="">Todas las carreras</option></select>
+                    <select id="filtro-estado" aria-label="Filtrar por estado">
+                        <option value="">Todos los estados</option>
+                        <option>Activo</option>
+                        <option>Inactivo</option>
+                        <option>Liberado</option>
+                    </select>
+                </div>
+                <p class="total" id="total" role="status"></p>
+                <div class="table-container">
+                    <table class="students-table">
+                        <thead>
+                            <tr><th>No. Control</th><th>Nombre</th><th>Carrera</th><th>Horas</th><th>Reportes aprobados</th><th>Estado</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="tabla-estudiantes"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('administrador');
+        const claseEstado = { Activo: 'badge-active', Liberado: 'badge-completed', Inactivo: 'ss-etiqueta inactivo' };
+
+        const botonesEstudiante = (e) => `
+            <a class="btn-action" href="expediente.html?id=${e.id}" title="Ver expediente" aria-label="Ver expediente de ${SS.esc(e.nombre)}">Ver</a>
+            <a class="btn-action" href="registrar-estudiante.html?id=${e.id}" title="Editar datos" aria-label="Editar datos de ${SS.esc(e.nombre)}">Editar</a>
+            <button type="button" class="btn-action btn-eliminar" data-eliminar="${e.id}" data-liberado="${e.estado === 'Liberado' ? '1' : ''}"
+                data-nombre="${SS.esc(e.nombre)}" data-control="${SS.esc(e.numero_control)}" aria-label="Eliminar a ${SS.esc(e.nombre)}">Eliminar</button>`;
+
+        async function cargarEstudiantes() {
+            const filtros = new URLSearchParams({
+                busqueda: document.getElementById('filtro-busqueda').value.trim(),
+                carrera: document.getElementById('filtro-carrera').value,
+                estado: document.getElementById('filtro-estado').value
+            });
+            const { estudiantes, carreras } = await SS.api('/admin/estudiantes?' + filtros);
+
+            const selector = document.getElementById('filtro-carrera');
+            if (selector.options.length === 1) {
+                carreras.forEach((carrera) => selector.add(new Option(carrera, carrera)));
+            }
+
+            document.getElementById('total').textContent =
+                `${estudiantes.length} estudiante${estudiantes.length === 1 ? '' : 's'}`;
+            document.getElementById('tabla-estudiantes').innerHTML = estudiantes.length
+                ? estudiantes.map((e) => `
+                    <tr>
+                        <td>${SS.esc(e.numero_control)}</td>
+                        <td>${SS.esc(e.nombre)}</td>
+                        <td>${SS.esc(e.carrera)}</td>
+                        <td>${e.horas_acumuladas}/${e.horas_requeridas}</td>
+                        <td>${e.reportes_aprobados}</td>
+                        <td><span class="${claseEstado[e.estado]}">${SS.esc(e.estado)}</span></td>
+                        <td style="white-space: nowrap;">${botonesEstudiante(e)}</td>
+                    </tr>`).join('')
+                : '<tr><td colspan="7" class="ss-vacio">No hay estudiantes con esos criterios.</td></tr>';
+        }
+
+        if (sesion) {
+            let espera;
+            document.getElementById('filtro-busqueda').addEventListener('input', () => {
+                clearTimeout(espera);
+                espera = setTimeout(() => cargarEstudiantes().catch((e) => SS.aviso(e.message, 'error')), 300);
+            });
+            ['filtro-carrera', 'filtro-estado'].forEach((id) =>
+                document.getElementById(id).addEventListener('change', () => cargarEstudiantes().catch((e) => SS.aviso(e.message, 'error'))));
+
+            document.getElementById('tabla-estudiantes').addEventListener('click', async (evento) => {
+                const boton = evento.target.closest('[data-eliminar]');
+                if (!boton) return;
+                const { nombre, control, liberado } = boton.dataset;
+                const aviso = liberado
+                    ? `⚠ ¿Estás segura de eliminar a ${nombre} (${control})?\n\nEste estudiante YA ESTÁ LIBERADO. Se borrarán su cuenta y todo su expediente: solicitud, reportes, documentos, revisiones, notificaciones y su Constancia de Terminación. Esta acción no se puede deshacer.`
+                    : `⚠ ¿Estás segura de eliminar a ${nombre} (${control})?\n\nSe borrarán su cuenta y todo su expediente: solicitud, reportes, documentos, revisiones y notificaciones. Esta acción no se puede deshacer.`;
+                if (!confirm(aviso)) return;
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api(`/admin/estudiantes/${boton.dataset.eliminar}`, { method: 'DELETE' }));
+                if (!resultado) return;
+                SS.aviso(resultado.message);
+                cargarEstudiantes().catch((error) => SS.aviso(error.message, 'error'));
+            });
+
+            cargarEstudiantes().catch((error) => SS.aviso(error.message, 'error'));
+        }
+    </script>
+    <script src="/script.js"></script>
+
+</body>
+</html>

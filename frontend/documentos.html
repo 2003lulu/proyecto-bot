@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentos de Servicio Social</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        [hidden] { display: none !important; }
+        body {
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+            color: #222;
+            background: #eef0f6;
+        }
+        .contenedor {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .barra h1 {
+            font-size: 20px;
+            color: #1f3576;
+        }
+        .boton {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 600;
+            color: white;
+            background: #1f3576;
+            cursor: pointer;
+        }
+        .boton:hover { background: #15255a; }
+        .boton:disabled { opacity: 0.6; cursor: wait; }
+        .boton.secundario { color: #333; background: #dfe3ec; }
+        .boton.secundario:hover { background: #cfd5e2; }
+
+        .estado {
+            padding: 14px 16px;
+            border-left: 5px solid #1f3576;
+            border-radius: 12px;
+            line-height: 1.6;
+            background: white;
+        }
+        .estado.observaciones { border-left-color: #ef6c00; }
+        .estado.aprobado { border-left-color: #2e7d32; }
+
+.visor {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(10, 20, 50, 0.55);
+        }
+        .visor[hidden] { display: none; }
+        .visor-caja {
+            display: flex;
+            flex-direction: column;
+            width: min(1100px, 100%);
+            height: min(92vh, 100%);
+            overflow: hidden;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .visor-barra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e3e6ef;
+        }
+        .visor-barra strong {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 15px;
+            color: #1a237e;
+        }
+        .visor-barra button {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+            background: #dfe3ec;
+        }
+        .visor iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #f0f2f7;
+        }
+        .tarjeta {
+            padding: 20px;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .tarjeta > p {
+            margin-bottom: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .documento {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 0;
+            border-top: 1px solid #eceef3;
+        }
+        .documento strong { display: block; }
+        .documento small { color: #777; }
+        .error { color: #b71c1c; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="barra">
+            <h1>Documentos de Servicio Social</h1>
+            <button class="boton secundario" id="btn-cerrar">Cerrar</button>
+        </div>
+        <div class="estado" id="estado" hidden></div>
+
+        <section class="tarjeta" id="seccion-firmados" style="margin-bottom: 16px;" hidden>
+            <h2 style="font-size: 17px; margin: 0 0 4px;">Documentos firmados y sellados (PDF)</h2>
+            <p id="fecha-firmados" style="margin: 0 0 8px; color: #777; font-size: 13px;"></p>
+            <div id="firmados"></div>
+            <p id="entrega-fisica" style="margin: 12px 0 0; font-size: 14px;" hidden></p>
+        </section>
+
+        <section class="tarjeta" id="seccion-llenados" style="margin-bottom: 16px;" hidden>
+            <h2 style="font-size: 17px; margin: 0 0 4px;" id="titulo-llenados">Documentos llenados (PDF)</h2>
+            <p id="fecha-llenados" style="margin: 0 0 8px; color: #777; font-size: 13px;"></p>
+            <div id="llenados"></div>
+        </section>
+
+        <section class="tarjeta" id="seccion-word">
+            <p>
+                Los documentos se generan en su <strong>formato original</strong> (Word) con los datos capturados en la solicitud.
+                Ábrelos con Word para imprimirlos o guardarlos como PDF y recabar firmas y sellos.
+            </p>
+            <div id="documentos"><p>Cargando documentos...</p></div>
+        </section>
+    </div>
+
+    <div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-labelledby="visor-titulo">
+        <div class="visor-caja">
+            <div class="visor-barra">
+                <strong id="visor-titulo"></strong>
+                <button type="button" id="visor-cerrar">Volver</button>
+            </div>
+            <iframe id="visor-marco" title="Documento PDF"></iframe>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const id = new URLSearchParams(location.search).get('entrega');
+        const e = SS.esc;
+
+        async function cargar() {
+            const paquete = await SS.api(`/documentos/${encodeURIComponent(id)}`);
+            document.title = `${paquete.titulo} - ${paquete.estudiante.nombre}`;
+
+            const { estatus, comentarios, version } = paquete.entrega;
+            const estado = document.getElementById('estado');
+            estado.hidden = false;
+            estado.classList.toggle('observaciones', estatus === 'con_observaciones');
+            estado.classList.toggle('aprobado', estatus === 'aprobado');
+            estado.innerHTML = `<strong>${e(paquete.titulo)}</strong> · ${e(paquete.estudiante.nombre)} · ${SS.ESTATUS[estatus].texto}`
+                + (paquete.entrega.horas ? ` · ${paquete.entrega.horas} horas reportadas` : '')
+                + (paquete.entrega.periodo ? `<br><strong>Periodo reportado:</strong> ${e(paquete.entrega.periodo)}` : '')
+                + (version > 1 ? ` · versión ${version}` : '')
+                + (comentarios ? `<br><strong>${estatus === 'con_observaciones' ? 'Observaciones' : 'Comentarios'}:</strong> ${e(comentarios)}` : '');
+
+            document.getElementById('documentos').innerHTML = paquete.documentos.map((doc) => `
+                <div class="documento">
+                    <div><strong>${e(doc.nombre)}</strong><small>${e(doc.codigo)} · Word (formato original)</small></div>
+                    <button class="boton" data-clave="${e(doc.clave)}">Descargar</button>
+                </div>`).join('');
+            document.getElementById('seccion-word').hidden = !paquete.documentos.length;
+            mostrarFirmados(paquete.entrega);
+        }
+
+        const listaPdf = (grupo, nombres) => nombres.map((nombre, i) => `
+                <div class="documento">
+                    <div><strong>${e(nombre)}</strong><small>PDF ${i + 1} de ${nombres.length}</small></div>
+                    <button class="boton" data-grupo="${grupo}" data-indice="${i}">Ver PDF</button>
+                </div>`).join('');
+
+        function mostrarFirmados({ firmados, fecha_firmados: fecha, llenados, fecha_entrega: enviados, entrega_fisica: fisica, manual,
+            tipo, archivo_nombre: archivoAnterior }) {
+            const esReporte = tipo === 'reporte_bimestral';
+            const seccionLlenados = document.getElementById('seccion-llenados');
+            if (llenados.length) archivoAnterior = null;
+            seccionLlenados.hidden = !manual || (!llenados.length && !archivoAnterior);
+            if (!seccionLlenados.hidden) {
+                document.getElementById('titulo-llenados').textContent = esReporte ? 'Reporte firmado y sellado (PDF)' : 'Documentos llenados (PDF)';
+                document.getElementById('fecha-llenados').textContent = `Enviados el ${SS.fechaHora(enviados)}`;
+                document.getElementById('llenados').innerHTML = listaPdf('llenados', llenados) + (archivoAnterior ? `
+                    <div class="documento">
+                        <div><strong>${e(archivoAnterior)}</strong><small>Reporte entregado</small></div>
+                        <button class="boton" data-grupo="archivo" data-indice="0">${/\.docx?$/i.test(archivoAnterior) ? 'Descargar' : 'Ver PDF'}</button>
+                    </div>` : '');
+            }
+
+            const seccion = document.getElementById('seccion-firmados');
+            seccion.hidden = !firmados.length;
+            if (firmados.length) {
+                document.getElementById('fecha-firmados').textContent = fecha ? `Subidos el ${SS.fechaHora(fecha)}` : '';
+                document.getElementById('firmados').innerHTML = listaPdf('firmados', firmados);
+            }
+            const entrega = document.getElementById('entrega-fisica');
+            entrega.hidden = !fisica || esReporte;
+            if (fisica) entrega.innerHTML = `<strong>✔ Entregó sus documentos físicamente en la oficina</strong> · confirmado el ${e(SS.fechaHora(fisica))}`;
+        }
+        const visor = document.getElementById('visor');
+        const marco = document.getElementById('visor-marco');
+        function cerrarVisor() {
+            if (visor.hidden) return;
+            visor.hidden = true;
+            if (marco.src.startsWith('blob:')) URL.revokeObjectURL(marco.src);
+            marco.src = 'about:blank';
+        }
+        ['llenados', 'firmados'].forEach((contenedor) => document.getElementById(contenedor).addEventListener('click', async (evento) => {
+            const boton = evento.target.closest('[data-grupo]');
+            if (!boton) return;
+            const texto = boton.textContent;
+            boton.disabled = true;
+            boton.textContent = 'Abriendo...';
+            try {
+                const nombre = boton.closest('.documento').querySelector('strong').textContent;
+                const ruta = boton.dataset.grupo === 'archivo'
+                    ? `/archivos/${encodeURIComponent(id)}`
+                    : `/${boton.dataset.grupo}/${encodeURIComponent(id)}/${boton.dataset.indice}`;
+                const blob = await SS.api(ruta, { blob: true });
+                if (/\.docx?$/i.test(nombre)) {
+                    const enlace = document.createElement('a');
+                    enlace.href = URL.createObjectURL(blob);
+                    enlace.download = nombre;
+                    document.body.appendChild(enlace);
+                    enlace.click();
+                    enlace.remove();
+                    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+                    return;
+                }
+                document.getElementById('visor-titulo').textContent = nombre;
+                marco.src = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+                visor.hidden = false;
+                document.getElementById('visor-cerrar').focus();
+            } catch (error) {
+                SS.aviso(error.message, 'error');
+            } finally {
+                boton.disabled = false;
+                boton.textContent = texto;
+            }
+        }));
+        document.getElementById('visor-cerrar').addEventListener('click', cerrarVisor);
+        visor.addEventListener('click', (evento) => { if (evento.target === visor) cerrarVisor(); });
+
+        const incrustado = window.parent !== window;
+        function cerrarPagina() {
+            if (incrustado) window.parent.postMessage({ tipo: 'cerrar-visor' }, location.origin);
+            else window.close();
+        }
+        document.getElementById('btn-cerrar').addEventListener('click', cerrarPagina);
+        document.addEventListener('keydown', (evento) => {
+            if (evento.key !== 'Escape') return;
+            if (!visor.hidden) cerrarVisor();
+            else if (incrustado) cerrarPagina();
+        });
+
+        document.getElementById('documentos').addEventListener('click', async (evento) => {
+            const boton = evento.target.closest('[data-clave]');
+            if (!boton) return;
+            const texto = boton.textContent;
+            boton.disabled = true;
+            boton.textContent = 'Generando...';
+            try {
+                const archivo = await SS.api(`/documentos/${encodeURIComponent(id)}/${boton.dataset.clave}`, { blob: true });
+                const nombre = boton.closest('.documento').querySelector('small').textContent.split(' · ')[0];
+                const enlace = document.createElement('a');
+                enlace.href = URL.createObjectURL(archivo);
+                enlace.download = `${nombre} ${boton.closest('.documento').querySelector('strong').textContent}.docx`;
+                enlace.click();
+                setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+            } catch (error) {
+                SS.aviso(error.message, 'error');
+            } finally {
+                boton.disabled = false;
+                boton.textContent = texto;
+            }
+        });
+
+        if (!SS.token() || !SS.usuario()) {
+            location.replace('/index.html');
+        } else {
+            cargar().catch((error) => {
+                document.getElementById('documentos').innerHTML = `<p class="error">${e(error.message)}</p>`;
+            });
+        }
+    </script>
+</body>
+</html>

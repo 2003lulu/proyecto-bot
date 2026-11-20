@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liberación - Estudiante</title>
+    <title>Constancia de Terminación - Estudiante</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../styles.css">
@@ -125,102 +125,167 @@
             border-radius: 10px;
             transition: width 0.6s ease;
         }
+        .paso-constancia { margin: 16px 0; padding: 16px; border-radius: 12px; text-align: left; font-size: 14px; background: #e8eaf6; color: #1a237e; }
+        .paso-constancia[hidden] { display: none; }
+        .paso-constancia p { margin: 0 0 8px; }
+        .paso-constancia.pendiente { background: #fff8e1; color: #5d4037; border: 1px solid #ffe082; }
+        .paso-constancia.corregir { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+        .paso-constancia.revision { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+        .paso-constancia.listo { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .paso-constancia .vencido { color: #c62828; font-weight: 600; }
+        .form-constancia-pdf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
     </style>
 </head>
 <body>
 
-    <header class="page-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Antonia Martínez Sandoval</span>
-                <span class="user-role">Estudiante</span>
-                <span class="user-control">21620233</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📄 Liberación de Servicio Social</h2>
+                <h2>Constancia de Terminación</h2>
                 <a href="../../estudiante.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
             <div class="liberacion-card">
-                <div class="icono-grande">
-                    <i class="fas fa-file-contract"></i>
+                <div class="icono-grande" id="icono">
+                    
                 </div>
-                <h3>🎓 Carta de Liberación</h3>
-                <p>Completa todos los requisitos para obtener tu carta de liberación</p>
+                <h3>Constancia de Terminación de Servicio Social</h3>
+                <p id="subtitulo">Completa todos los requisitos para obtener tu Constancia de Terminación</p>
 
-                <!-- Progreso -->
                 <div class="progreso-liberacion">
                     <div style="display: flex; justify-content: space-between; font-size: 14px; color: #555; margin-bottom: 4px;">
                         <span>Progreso para liberación</span>
-                        <span>70%</span>
+                        <span id="porcentaje">—</span>
                     </div>
                     <div class="bar-track">
-                        <div class="bar-fill" style="width: 70%;"></div>
+                        <div class="bar-fill" id="barra" style="width: 0%;"></div>
                     </div>
                 </div>
 
-                <!-- Checklist -->
-                <div class="checklist">
-                    <div class="checklist-item">
-                        <span class="check"><i class="fas fa-check-circle"></i></span>
-                        <span><strong>500 horas completadas</strong> - 350/500 hrs</span>
-                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">Faltan 150 hrs</span>
-                    </div>
-                    <div class="checklist-item">
-                        <span class="check"><i class="fas fa-check-circle"></i></span>
-                        <span><strong>Reportes bimestrales</strong> - 2/4 entregados</span>
-                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">Faltan 2</span>
-                    </div>
-                    <div class="checklist-item">
-                        <span class="check"><i class="fas fa-check-circle"></i></span>
-                        <span><strong>Calificación mínima</strong> - 77.5% de promedio</span>
-                        <span style="margin-left: auto; font-size: 13px; color: #2e7d32;">✅ Cumplido</span>
-                    </div>
-                    <div class="checklist-item">
-                        <span class="check"><i class="fas fa-check-circle"></i></span>
-                        <span><strong>Dictamen del coordinador</strong></span>
-                        <span style="margin-left: auto; font-size: 13px; color: #f57c00;">⏳ Pendiente</span>
-                    </div>
-                </div>
+                <div class="checklist" id="requisitos"></div>
 
-                <!-- Estado actual -->
                 <div style="background: #e8eaf6; border-radius: 12px; padding: 16px; margin: 16px 0;">
-                    <p style="color: #1a237e; font-weight: 500; margin: 0;">
-                        <i class="fas fa-info-circle"></i> 
-                        Estado actual: <strong>En proceso</strong> - Te faltan 150 horas y 2 reportes
-                    </p>
+                    <p style="color: #1a237e; font-weight: 500; margin: 0;" id="estado-actual"></p>
                 </div>
 
-                <!-- Botones -->
-                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                    <button class="btn-liberacion disabled" disabled>
-                        <i class="fas fa-file-pdf"></i> Descargar Carta (No disponible)
-                    </button>
-                    <button class="btn-liberacion primary" onclick="alert('📋 Verificando estado de liberación...\n\n✅ Estatus: En proceso\n⏳ Faltan 150 horas y 2 reportes')">
-                        <i class="fas fa-sync"></i> Verificar estado
-                    </button>
-                </div>
-
-                <div style="margin-top: 16px; font-size: 13px; color: #999;">
-                    <i class="fas fa-clock"></i> Fecha estimada de liberación: <strong>Abril 2027</strong>
-                </div>
+                <div class="paso-constancia" id="paso-constancia" hidden></div>
             </div>
         </div>
     </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('estudiante');
+
+        const requisito = (cumplido, titulo, detalle, pendiente) => `
+            <div class="checklist-item">
+                <span><strong>${titulo}</strong> — ${detalle}</span>
+                <span style="margin-left: auto; font-size: 13px; color: ${cumplido ? '#2e7d32' : '#f57c00'};">
+                    ${cumplido ? 'Cumplido' : pendiente}
+                </span>
+            </div>`;
+
+        const fechaTexto = (iso) => SS.fechaLarga(iso);
+
+        async function mostrarConstancia() {
+            const { constancia: c } = await SS.api('/estudiante/constancia-terminacion');
+            const caja = document.getElementById('paso-constancia');
+            caja.hidden = false;
+            if (!c || c.estatus === 'en_preparacion') {
+                caja.className = 'paso-constancia';
+                caja.innerHTML = '<strong>La oficina está preparando tu Constancia de Terminación.</strong> Te avisaremos cuándo puedes pasar por ella.';
+                return;
+            }
+            if (c.estatus === 'aprobada') {
+                caja.className = 'paso-constancia listo';
+                caja.innerHTML = `<strong>✔ Tu Constancia de Terminación fue aprobada.</strong> Tu trámite de Servicio Social está completo.
+                    ${c.archivo_nombre ? '<br><a href="#" data-ver-constancia>Ver la constancia que subiste</a>' : ''}`;
+                return;
+            }
+            if (c.estatus === 'subida') {
+                caja.className = 'paso-constancia revision';
+                caja.innerHTML = `<strong>Tu constancia escaneada está en revisión.</strong> Subida el ${SS.fechaHora(c.fecha_subida)}
+                    <br><a href="#" data-ver-constancia>${SS.esc(c.archivo_nombre)}</a>`;
+                return;
+            }
+            const vencida = c.dias_restantes < 0;
+            caja.className = `paso-constancia ${c.estatus === 'con_observaciones' || vencida ? 'corregir' : 'pendiente'}`;
+            caja.innerHTML = `
+                <p><strong>1.</strong> Pasa por tu Constancia de Terminación a la Oficina de Servicio Social a partir del <strong>${fechaTexto(c.fecha_recoger)}</strong>.</p>
+                <p><strong>2.</strong> Súbela escaneada aquí, <strong>solo en PDF</strong>, a más tardar el <strong>${fechaTexto(c.fecha_limite)}</strong>
+                    (${vencida ? `<span class="vencido">venció hace ${-c.dias_restantes} día(s)</span>` : c.dias_restantes === 0 ? 'vence hoy' : `faltan ${c.dias_restantes} día(s)`}).</p>
+                ${c.comentarios && c.estatus === 'con_observaciones' ? `<p class="observaciones"><strong>Observaciones:</strong> ${SS.esc(c.comentarios)}</p>` : ''}
+                <form id="form-constancia-pdf" class="form-constancia-pdf">
+                    <input type="file" id="archivo-constancia" accept=".pdf,application/pdf" required aria-label="Constancia de Terminación escaneada en PDF">
+                    <button type="submit" class="ss-boton naranja">Subir constancia (PDF)</button>
+                </form>`;
+        }
+
+        document.getElementById('paso-constancia').addEventListener('click', (evento) => {
+            if (!evento.target.closest('[data-ver-constancia]')) return;
+            evento.preventDefault();
+            SS.abrirArchivo(null, `/constancia-terminacion/${SS.usuario().estudiante_id}/archivo`);
+        });
+        document.getElementById('paso-constancia').addEventListener('change', (evento) => {
+            const input = evento.target.closest('#archivo-constancia');
+            if (input && input.files[0] && !/\.pdf$/i.test(input.files[0].name)) {
+                input.value = '';
+                SS.aviso('Solo se acepta tu constancia escaneada en formato PDF', 'error');
+            }
+        });
+        document.getElementById('paso-constancia').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const archivo = document.getElementById('archivo-constancia').files[0];
+            if (!archivo || !/\.pdf$/i.test(archivo.name)) return SS.aviso('Solo se acepta tu constancia escaneada en formato PDF', 'error');
+            if (!SS.confirmarEnvio('¿Estás segura de enviar tu Constancia de Terminación escaneada?', `Archivo: ${archivo.name}`)) return;
+            const envio = new FormData();
+            envio.append('archivo', archivo);
+            const resultado = await SS.conBoton(evento.target.querySelector('button'), () =>
+                SS.api('/estudiante/constancia-terminacion', { method: 'POST', body: envio }));
+            if (resultado) { SS.aviso(resultado.message); mostrarConstancia(); }
+        });
+
+        async function cargar() {
+            const { estudiante, liberacion } = await SS.api('/estudiante/resumen');
+
+            const avanceHoras = Math.min(1, estudiante.horas_acumuladas / estudiante.horas_requeridas);
+            const avanceReportes = liberacion.reportes_totales ? liberacion.reportes_aprobados / liberacion.reportes_totales : 0;
+            const porcentaje = liberacion.liberado ? 100 : Math.round((avanceHoras + avanceReportes) * 50);
+            document.getElementById('porcentaje').textContent = porcentaje + '%';
+            document.getElementById('barra').style.width = porcentaje + '%';
+
+            document.getElementById('requisitos').innerHTML =
+                requisito(liberacion.horas_completas, `${estudiante.horas_requeridas} horas completadas`,
+                    `${estudiante.horas_acumuladas}/${estudiante.horas_requeridas} hrs`, `Faltan ${liberacion.horas_faltantes} hrs`) +
+                requisito(liberacion.reportes_completos, 'Reportes bimestrales aprobados',
+                    `${liberacion.reportes_aprobados}/${liberacion.reportes_totales}`,
+                    `Faltan ${liberacion.reportes_totales - liberacion.reportes_aprobados}`);
+
+            const estado = document.getElementById('estado-actual');
+            if (liberacion.liberado) {
+                document.getElementById('icono').classList.add('completado');
+                document.getElementById('subtitulo').textContent = '¡Felicidades! Tu Servicio Social está liberado.';
+                estado.innerHTML = `Liberado el <strong>${SS.fechaLarga(estudiante.fecha_liberacion)}</strong>`;
+
+                await mostrarConstancia();
+            } else if (liberacion.elegible) {
+                estado.innerHTML = 'Ya cumples los requisitos. La oficina generará tu Constancia de Terminación y recibirás un aviso.';
+            } else {
+                const faltantes = [];
+                if (!liberacion.horas_completas) faltantes.push(`${liberacion.horas_faltantes} horas`);
+                if (!liberacion.reportes_completos) faltantes.push(`${liberacion.reportes_totales - liberacion.reportes_aprobados} reporte(s) por aprobar`);
+                estado.innerHTML = `Estado actual: <strong>En proceso</strong> — te faltan ${faltantes.join(' y ')}`;
+            }
+        }
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
+    </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

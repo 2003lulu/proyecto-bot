@@ -9,6 +9,61 @@
     <link rel="stylesheet" href="../../styles.css">
     <style>
         .module-container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .confirmar-fisica { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 4px 0 12px; line-height: 1.4; }
+        .confirmar-fisica input { margin-top: 3px; }
+        .visor {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(10, 20, 50, 0.55);
+        }
+        .visor[hidden] { display: none; }
+        .visor-caja {
+            display: flex;
+            flex-direction: column;
+            width: min(1100px, 100%);
+            height: min(92vh, 100%);
+            overflow: hidden;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .visor-barra[hidden] { display: none; }
+        .visor-barra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e3e6ef;
+        }
+        .visor-barra strong {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 15px;
+            color: #1a237e;
+        }
+        .visor-barra button {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+            background: #dfe3ec;
+        }
+        .visor iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #f0f2f7;
+        }
         .module-header {
             display: flex;
             justify-content: space-between;
@@ -120,149 +175,285 @@
 </head>
 <body>
 
-    <header class="page-header personal-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Ing. Isaac Aquino Aquino</span>
-                <span class="user-role personal-role">Coordinador</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header personal-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📋 Revisión de Reportes</h2>
+                <h2>Revisión de Solicitudes y Reportes</h2>
                 <a href="../../personal.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
-            <!-- Estadísticas -->
             <div class="stats-revision">
                 <div class="stat-item pendiente">
-                    <div class="num">18</div>
-                    <div class="label">⏳ Pendientes</div>
+                    <div class="num" id="total-pendientes">—</div>
+                    <div class="label">Pendientes</div>
                 </div>
                 <div class="stat-item revision">
-                    <div class="num">12</div>
-                    <div class="label">🔍 En revisión</div>
+                    <div class="num" id="total-revision">—</div>
+                    <div class="label">En revisión</div>
+                </div>
+                <div class="stat-item pendiente">
+                    <div class="num" id="total-observaciones">—</div>
+                    <div class="label">Con observaciones</div>
                 </div>
                 <div class="stat-item aprobado">
-                    <div class="num">282</div>
-                    <div class="label">✅ Aprobados</div>
+                    <div class="num" id="total-aprobados">—</div>
+                    <div class="label">Aprobados</div>
                 </div>
             </div>
 
-            <!-- Filtros -->
             <div class="filtros">
-                <select id="filtro-bimestre">
+                <select id="filtro-bimestre" aria-label="Filtrar por bimestre">
                     <option value="">Todos los bimestres</option>
                     <option value="1">1er Bimestre</option>
                     <option value="2">2do Bimestre</option>
                     <option value="3">3er Bimestre</option>
                     <option value="4">4to Bimestre</option>
+                    <option value="adicional">Reportes adicionales</option>
+                    <option value="solicitud">Solicitudes</option>
                 </select>
-                <select id="filtro-estado">
+                <select id="filtro-estado" aria-label="Filtrar por estado">
                     <option value="">Todos los estados</option>
-                    <option value="pendiente">⏳ Pendiente</option>
-                    <option value="revision">🔍 En revisión</option>
-                    <option value="aprobado">✅ Aprobado</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="revision">En revisión</option>
+                    <option value="observaciones">Con observaciones</option>
+                    <option value="pendiente_firmas">Falta subir firmados (PDF)</option>
+                    <option value="firmados">Firmados por revisar</option>
+                    <option value="aprobado">Aprobado</option>
                 </select>
-                <input type="text" id="filtro-busqueda" placeholder="🔍 Buscar estudiante..." style="flex:1; min-width:150px;">
+                <input type="search" id="filtro-busqueda" placeholder="Buscar estudiante..." aria-label="Buscar estudiante" style="flex:1; min-width:150px;">
             </div>
 
-            <!-- Tabla -->
-            <table class="tabla-reportes">
-                <thead>
-                    <tr>
-                        <th>No. Control</th>
-                        <th>Estudiante</th>
-                        <th>Bimestre</th>
-                        <th>Fecha</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>21620233</td>
-                        <td>Antonia Martínez</td>
-                        <td>1er Bimestre</td>
-                        <td>10/10/2026</td>
-                        <td><span class="badge-estado aprobado">✅ Aprobado</span></td>
-                        <td>
-                            <button class="btn-revision primary" onclick="alert('👁️ Ver reporte de Antonia')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-revision success" onclick="alert('✅ Reporte aprobado')"><i class="fas fa-check"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620245</td>
-                        <td>Luis Pérez</td>
-                        <td>2do Bimestre</td>
-                        <td>05/12/2026</td>
-                        <td><span class="badge-estado revision">🔍 En revisión</span></td>
-                        <td>
-                            <button class="btn-revision primary" onclick="alert('👁️ Ver reporte de Luis')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-revision success" onclick="alert('✅ Reporte aprobado')"><i class="fas fa-check"></i></button>
-                            <button class="btn-revision danger" onclick="alert('❌ Reporte rechazado')"><i class="fas fa-times"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620267</td>
-                        <td>María García</td>
-                        <td>1er Bimestre</td>
-                        <td>08/10/2026</td>
-                        <td><span class="badge-estado pendiente">⏳ Pendiente</span></td>
-                        <td>
-                            <button class="btn-revision primary" onclick="alert('👁️ Ver reporte de María')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-revision success" onclick="alert('✅ Reporte aprobado')"><i class="fas fa-check"></i></button>
-                            <button class="btn-revision danger" onclick="alert('❌ Reporte rechazado')"><i class="fas fa-times"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620289</td>
-                        <td>Carlos Sánchez</td>
-                        <td>2do Bimestre</td>
-                        <td>15/12/2026</td>
-                        <td><span class="badge-estado aprobado">✅ Aprobado</span></td>
-                        <td>
-                            <button class="btn-revision primary" onclick="alert('👁️ Ver reporte de Carlos')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-revision success" onclick="alert('✅ Reporte aprobado')"><i class="fas fa-check"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>21620291</td>
-                        <td>Ana Martínez</td>
-                        <td>1er Bimestre</td>
-                        <td>12/10/2026</td>
-                        <td><span class="badge-estado revision">🔍 En revisión</span></td>
-                        <td>
-                            <button class="btn-revision primary" onclick="alert('👁️ Ver reporte de Ana')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-revision success" onclick="alert('✅ Reporte aprobado')"><i class="fas fa-check"></i></button>
-                            <button class="btn-revision danger" onclick="alert('❌ Reporte rechazado')"><i class="fas fa-times"></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table class="tabla-reportes">
+                    <thead>
+                        <tr>
+                            <th>No. Control</th>
+                            <th>Estudiante</th>
+                            <th>Actividad</th>
+                            <th>Entregado</th>
+                            <th>Horas</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla"></tbody>
+                </table>
+            </div>
         </div>
     </main>
 
+    <div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-labelledby="visor-titulo">
+        <div class="visor-caja">
+            <div class="visor-barra" id="visor-barra">
+                <strong id="visor-titulo"></strong>
+                <button type="button" id="visor-cerrar">Cerrar</button>
+            </div>
+            <iframe id="visor-marco" title="Documento"></iframe>
+        </div>
+    </div>
+
+    <div class="ss-modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <form class="ss-modal-caja" id="form-revision">
+            <h3 id="modal-titulo"></h3>
+            <p id="modal-detalle"></p>
+            <div class="ss-campo">
+                <label for="comentarios" id="etiqueta-comentarios"></label>
+                <textarea id="comentarios" maxlength="1000"></textarea>
+            </div>
+            <label class="confirmar-fisica" id="caja-fisica" hidden>
+                <input type="checkbox" id="entrega-fisica">
+                Confirmo que el estudiante subió sus documentos firmados y sellados en PDF y entregó su documentación en la oficina
+            </label>
+            <div class="ss-modal-acciones">
+                <button type="button" class="ss-boton gris" id="btn-cancelar">Cancelar</button>
+                <button type="submit" class="ss-boton" id="btn-confirmar"></button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
     <script>
-        // Simulación de filtros
-        document.querySelectorAll('.filtros select, .filtros input').forEach(el => {
-            el.addEventListener('change', function() {
-                alert('🔍 Filtro aplicado: ' + (this.value || 'Todos'));
+        const sesion = SS.iniciarPagina('administrador');
+        const modal = document.getElementById('modal');
+        let entregas = [];
+        let revision = null;
+
+        function fila(e) {
+            const estatus = SS.ESTATUS[e.estatus];
+            const revisable = ['entregado', 'en_revision', 'firmas_entregadas'].includes(e.estatus)
+                || (e.tipo === 'reporte_bimestral' && e.estatus === 'pendiente_firmas');
+            return `
+                <tr>
+                    <td>${SS.esc(e.numero_control)}</td>
+                    <td><a href="expediente.html?id=${e.estudiante_id}">${SS.esc(e.nombre)}</a></td>
+                    <td>${SS.esc(e.actividad)}${e.manual ? ' <small>(manual)</small>' : ''}${e.version > 1 ? ` <small>(v${e.version})</small>` : ''}</td>
+                    <td>${SS.fechaCorta(e.fecha_entrega)}${e.extemporanea ? ' <span class="ss-etiqueta vencido">Extemporáneo</span>' : ''}</td>
+                    <td>${e.horas_reportadas ?? '—'}</td>
+                    <td><span class="ss-etiqueta ${estatus.clase}">${estatus.texto}</span>${e.entrega_fisica && e.tipo !== 'reporte_bimestral' ? `<br><small style="color: #2e7d32;">✔ Entregó en físico y subió sus documentos sellados (${SS.fechaCorta(e.entrega_fisica)})</small>` : ''}</td>
+                    <td style="white-space: nowrap;">
+                        <button class="btn-revision primary" data-accion="ver" data-id="${e.id}" title="${e.tipo === 'solicitud' ? (e.firmados ? 'Ver documentos generados y los PDF firmados' : 'Ver documentos generados') : 'Ver documento'}" aria-label="Ver documento">Ver</button>
+
+                        ${revisable ? `
+                        <button class="btn-revision success" data-accion="aprobado" data-id="${e.id}" title="Aprobar" aria-label="Aprobar">Aprobar</button>
+                        <button class="btn-revision danger" data-accion="con_observaciones" data-id="${e.id}" title="Devolver con observaciones" aria-label="Devolver con observaciones">Devolver</button>` : ''}
+                    </td>
+                </tr>`;
+        }
+
+        async function cargar() {
+            const filtros = new URLSearchParams({
+                bimestre: document.getElementById('filtro-bimestre').value,
+                estatus: document.getElementById('filtro-estado').value,
+                busqueda: document.getElementById('filtro-busqueda').value.trim()
             });
+            const datos = await SS.api('/admin/entregas?' + filtros);
+            entregas = datos.entregas;
+
+            document.getElementById('total-pendientes').textContent = datos.totales.pendientes;
+            document.getElementById('total-revision').textContent = datos.totales.en_revision;
+            document.getElementById('total-observaciones').textContent = datos.totales.con_observaciones;
+            document.getElementById('total-aprobados').textContent = datos.totales.aprobados;
+            document.getElementById('tabla').innerHTML = entregas.length
+                ? entregas.map(fila).join('')
+                : '<tr><td colspan="7" class="ss-vacio">No hay entregas con esos criterios.</td></tr>';
+        }
+
+        const recargar = () => cargar().catch((error) => SS.aviso(error.message, 'error'));
+
+        function abrirRevision(entrega, resultado) {
+            const aprobar = resultado === 'aprobado';
+            const esSolicitud = entrega.tipo === 'solicitud';
+            const conFirmas = esSolicitud;
+            const firmados = entrega.estatus === 'firmas_entregadas';
+            revision = { id: entrega.id, resultado, firmados: firmados && aprobar };
+            document.getElementById('modal-titulo').textContent = aprobar
+                ? (firmados ? (esSolicitud ? 'Aprobar solicitud' : 'Aprobar reporte') : esSolicitud ? 'Aprobar documentos' : 'Aprobar reporte')
+                : (firmados ? 'Devolver documentos firmados' : 'Devolver con observaciones');
+            let detalle = `${entrega.nombre} · ${entrega.actividad}` + (esSolicitud ? '' : ` · ${entrega.horas_reportadas} horas reportadas`);
+            if (conFirmas && aprobar && !firmados) {
+                detalle += '. Se avisará al estudiante que puede recolectar firma y sello, subir sus documentos firmados y sellados en PDF y entregarlos en la oficina.';
+            } else if (firmados && !aprobar) {
+                detalle += '. El estudiante deberá volver a subir sus documentos firmados en PDF.';
+            }
+            document.getElementById('modal-detalle').textContent = detalle;
+            document.getElementById('caja-fisica').hidden = !revision.firmados;
+            document.getElementById('entrega-fisica').checked = false;
+            document.getElementById('entrega-fisica').required = revision.firmados;
+            document.getElementById('etiqueta-comentarios').textContent =
+                aprobar ? 'Comentarios (opcional)' : 'Observaciones para el estudiante';
+            document.getElementById('comentarios').required = !aprobar;
+            document.getElementById('comentarios').value = '';
+            const confirmar = document.getElementById('btn-confirmar');
+            confirmar.textContent = aprobar ? 'Aprobar' : 'Devolver';
+            confirmar.className = 'ss-boton ' + (aprobar ? 'verde' : 'naranja');
+            modal.hidden = false;
+            document.getElementById('comentarios').focus();
+        }
+
+        const cerrarModal = () => { modal.hidden = true; revision = null; };
+
+        const visor = document.getElementById('visor');
+        const marco = document.getElementById('visor-marco');
+        function abrirVisor(titulo, url, { conBarra = true } = {}) {
+            document.getElementById('visor-titulo').textContent = titulo;
+            document.getElementById('visor-barra').hidden = !conBarra;
+            marco.title = titulo;
+            marco.src = url;
+            visor.hidden = false;
+            (conBarra ? document.getElementById('visor-cerrar') : marco).focus();
+        }
+        function cerrarVisor() {
+            if (visor.hidden) return;
+            visor.hidden = true;
+            if (marco.src.startsWith('blob:')) URL.revokeObjectURL(marco.src);
+            marco.src = 'about:blank';
+            recargar();
+        }
+        async function descargarReporte(entrega) {
+            try {
+                const blob = await SS.api(`/archivos/${entrega.id}`, { blob: true });
+                const enlace = document.createElement('a');
+                enlace.href = URL.createObjectURL(blob);
+                enlace.download = entrega.archivo_nombre;
+                document.body.appendChild(enlace);
+                enlace.click();
+                enlace.remove();
+                setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+                SS.aviso('El reporte está en Word: se descargó para que lo abras');
+                recargar();
+            } catch (error) {
+                SS.aviso(error.message, 'error');
+            }
+        }
+        document.getElementById('visor-cerrar').addEventListener('click', cerrarVisor);
+        visor.addEventListener('click', (evento) => { if (evento.target === visor) cerrarVisor(); });
+        document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape') cerrarVisor(); });
+        window.addEventListener('message', (evento) => {
+            if (evento.origin === location.origin && evento.data && evento.data.tipo === 'cerrar-visor') cerrarVisor();
         });
+
+        document.getElementById('tabla').addEventListener('click', async (evento) => {
+            const boton = evento.target.closest('[data-accion]');
+            if (!boton) return;
+            const entrega = entregas.find((e) => e.id === Number(boton.dataset.id));
+            if (boton.dataset.accion === 'ver') {
+                if (['solicitud', 'reporte_bimestral'].includes(entrega.tipo)) {
+                    abrirVisor(`${entrega.nombre} · ${entrega.actividad}`, `/documentos.html?entrega=${entrega.id}&incrustado=1`, { conBarra: false });
+                } else if (/\.docx?$/i.test(entrega.archivo_nombre || '')) {
+                    await descargarReporte(entrega);
+                } else {
+                    await SS.conBoton(boton, async () => {
+                        const blob = await SS.api(`/archivos/${entrega.id}`, { blob: true });
+                        abrirVisor(`${entrega.nombre} · ${entrega.actividad}`, URL.createObjectURL(blob));
+                    });
+                }
+            } else {
+                abrirRevision(entrega, boton.dataset.accion);
+            }
+        });
+
+        document.getElementById('form-revision').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            if (!SS.confirmarEnvio(revision.resultado === 'aprobado'
+                ? '¿Estás segura de aprobar y enviar el resultado al estudiante?'
+                : '¿Estás segura de devolverlo con observaciones al estudiante?')) return;
+            const resultado = await SS.conBoton(document.getElementById('btn-confirmar'), () =>
+                SS.api(`/admin/entregas/${revision.id}/revision`, {
+                    method: 'POST',
+                    body: {
+                        resultado: revision.resultado,
+                        comentarios: document.getElementById('comentarios').value,
+                        entrega_fisica: revision.firmados ? document.getElementById('entrega-fisica').checked : undefined
+                    }
+                }));
+            if (resultado) {
+                SS.aviso(resultado.message + '. Se notificó al estudiante.');
+                cerrarModal();
+                recargar();
+            }
+        });
+
+        document.getElementById('btn-cancelar').addEventListener('click', cerrarModal);
+        modal.addEventListener('click', (evento) => { if (evento.target === modal) cerrarModal(); });
+        document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape' && !modal.hidden) cerrarModal(); });
+
+        if (sesion) {
+            let espera;
+            document.getElementById('filtro-busqueda').addEventListener('input', () => {
+                clearTimeout(espera);
+                espera = setTimeout(recargar, 300);
+            });
+            document.getElementById('filtro-bimestre').addEventListener('change', recargar);
+            document.getElementById('filtro-estado').addEventListener('change', recargar);
+            recargar();
+        }
     </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

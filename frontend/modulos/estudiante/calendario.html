@@ -33,6 +33,22 @@
         @media (max-width: 768px) {
             .calendario-grid { grid-template-columns: 1fr; }
         }
+        .mes-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .mes-nav h3 {
+            flex: 1;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .mes-nav .texto-nav { display: none; }
+            .mes-nav .ss-boton { padding: 8px 14px; font-size: 18px; }
+            .mes-nav h3 { font-size: 17px; }
+        }
         .mes-card {
             background: white;
             border-radius: 16px;
@@ -88,7 +104,7 @@
             position: relative;
         }
         .calendario-dias .dia.evento-importante::after {
-            content: '⚠';
+            content: '';
             position: absolute;
             bottom: 2px;
             left: 50%;
@@ -160,127 +176,192 @@
         }
         .color-dot.blue { background: #e8eaf6; border: 1px solid #1a237e; }
         .color-dot.red { background: #fde8e8; border: 1px solid #c62828; }
+        .color-dot.green { background: #e8f5e9; border: 1px solid #2e7d32; }
+        .calendario-dias .dia.realizada {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        .calendario-dias .dia.con-actividad {
+            cursor: pointer;
+        }
+        .calendario-dias .dia.con-actividad:hover {
+            filter: brightness(0.95);
+        }
+        .calendario-dias .dia.seleccionado {
+            box-shadow: 0 0 0 3px #1a237e inset;
+        }
+        .estado-actividad {
+            display: block;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .estado-actividad.realizada {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .estado-actividad.pendiente {
+            background: #fde8e8;
+            color: #c62828;
+        }
+        .estado-actividad a {
+            color: inherit;
+        }
+        .evento-item.realizada .evento-info h4 { color: #2e7d32; }
     </style>
 </head>
 <body>
 
-    <header class="page-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Antonia Martínez Sandoval</span>
-                <span class="user-role">Estudiante</span>
-                <span class="user-control">21620233</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📅 Calendario de Actividades</h2>
+                <h2>Calendario de Actividades</h2>
                 <a href="../../estudiante.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
             <div class="calendario-grid">
-                <!-- Calendario -->
                 <div class="mes-card">
-                    <h3>📆 Septiembre 2026</h3>
-                    <div class="calendario-dias">
-                        <span class="dia-nombre">Dom</span>
-                        <span class="dia-nombre">Lun</span>
-                        <span class="dia-nombre">Mar</span>
-                        <span class="dia-nombre">Mié</span>
-                        <span class="dia-nombre">Jue</span>
-                        <span class="dia-nombre">Vie</span>
-                        <span class="dia-nombre">Sáb</span>
-                        <!-- Semana 1 -->
-                        <span class="dia vacio"></span>
-                        <span class="dia">1</span>
-                        <span class="dia">2</span>
-                        <span class="dia">3</span>
-                        <span class="dia">4</span>
-                        <span class="dia">5</span>
-                        <span class="dia">6</span>
-                        <!-- Semana 2 -->
-                        <span class="dia">7</span>
-                        <span class="dia">8</span>
-                        <span class="dia">9</span>
-                        <span class="dia">10</span>
-                        <span class="dia">11</span>
-                        <span class="dia">12</span>
-                        <span class="dia">13</span>
-                        <!-- Semana 3 -->
-                        <span class="dia">14</span>
-                        <span class="dia">15</span>
-                        <span class="dia">16</span>
-                        <span class="dia">17</span>
-                        <span class="dia">18</span>
-                        <span class="dia">19</span>
-                        <span class="dia">20</span>
-                        <!-- Semana 4 -->
-                        <span class="dia">21</span>
-                        <span class="dia">22</span>
-                        <span class="dia evento">23</span>
-                        <span class="dia">24</span>
-                        <span class="dia">25</span>
-                        <span class="dia">26</span>
-                        <span class="dia">27</span>
-                        <!-- Semana 5 -->
-                        <span class="dia">28</span>
-                        <span class="dia">29</span>
-                        <span class="dia evento-importante">30</span>
+                    <div class="mes-nav">
+                        <button class="ss-boton gris" id="mes-anterior" aria-label="Mes anterior"><span aria-hidden="true">&lsaquo;</span><span class="texto-nav"> Anterior</span></button>
+                        <h3 id="titulo-mes" style="margin: 0;"></h3>
+                        <button class="ss-boton gris" id="mes-siguiente" aria-label="Mes siguiente"><span class="texto-nav">Siguiente </span><span aria-hidden="true">&rsaquo;</span></button>
                     </div>
+                    <div class="calendario-dias" id="dias" style="margin-top: 16px;"></div>
                     <div class="evento-leyenda">
                         <span><span class="color-dot blue"></span> Evento programado</span>
-                        <span><span class="color-dot red"></span> Fecha límite</span>
+                        <span><span class="color-dot green"></span> Actividad realizada</span>
+                        <span><span class="color-dot red"></span> Actividad pendiente</span>
                     </div>
                 </div>
 
-                <!-- Lista de eventos -->
                 <div class="eventos-lista">
-                    <h3>📋 Eventos del mes</h3>
-                    <div class="evento-item">
-                        <div class="evento-icono"><i class="fas fa-calendar-check"></i></div>
-                        <div class="evento-info">
-                            <h4>Reunión de seguimiento</h4>
-                            <p>Reunión con coordinador para revisión de avances</p>
-                            <span class="evento-fecha">📅 23 de septiembre, 2026 • 10:00 AM</span>
-                        </div>
-                    </div>
-                    <div class="evento-item importante">
-                        <div class="evento-icono"><i class="fas fa-exclamation-triangle"></i></div>
-                        <div class="evento-info">
-                            <h4>🔴 Fecha límite: 1er Bimestre</h4>
-                            <p>Último día para entregar reporte del 1er bimestre</p>
-                            <span class="evento-fecha">📅 30 de septiembre, 2026 • 11:59 PM</span>
-                        </div>
-                    </div>
-                    <div class="evento-item">
-                        <div class="evento-icono"><i class="fas fa-users"></i></div>
-                        <div class="evento-info">
-                            <h4>Taller de capacitación</h4>
-                            <p>Curso de habilidades para el servicio social</p>
-                            <span class="evento-fecha">📅 28 de septiembre, 2026 • 2:00 PM</span>
-                        </div>
-                    </div>
-                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee;">
-                        <button class="btn-reporte primary" onclick="alert('📅 Abriendo calendario completo...')" style="width:100%;">
-                            <i class="fas fa-calendar-alt"></i> Ver calendario completo
-                        </button>
+                    <h3 id="titulo-dia">Actividades del día</h3>
+                    <div id="eventos-dia">
+                        <div class="ss-vacio">Selecciona en el calendario una fecha de evento programado o de fecha límite para ver qué actividad debes entregar.</div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('estudiante');
+        const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        let actividades = [];
+        let mes = new Date();
+        mes.setDate(1);
+
+        const clave = (fecha) =>
+            `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+
+        let seleccionada = null;
+
+        const REALIZADA = ['entregado', 'en_revision', 'firmas_entregadas', 'aprobado'];
+        const realizada = (a) => REALIZADA.includes(a.estatus);
+        const PAGINA = { solicitud: ['solicitud.html', 'Solicitud y Documentos'], reporte_bimestral: ['mis-reportes.html', 'Mis Reportes'] };
+
+        function pendienteDe(a) {
+            const [pagina, nombre] = PAGINA[a.tipo] || ['', ''];
+            const enlace = pagina ? ` en <a href="${pagina}">${nombre}</a>` : '';
+            if (a.estatus === 'con_observaciones') return `✖ Te devolvieron esta actividad con observaciones. Corrígela y vuelve a enviarla${enlace}.`;
+            if (a.estatus === 'pendiente_firmas') return `✖ Te falta subir tus documentos firmados y sellados${enlace}.`;
+            return `✖ No has realizado esta actividad. Realízala${enlace}.`;
+        }
+
+        function elemento(a) {
+            const esLimite = a.tipo !== 'evento';
+            const hecha = esLimite && realizada(a);
+            const estado = !esLimite ? ''
+                : hecha
+                    ? `<span class="estado-actividad realizada">✔ Ya realizaste esta actividad · ${SS.ESTATUS[a.estatus].texto}</span>`
+                    : `<span class="estado-actividad pendiente">${pendienteDe(a)}</span>`;
+            return `
+                <div class="evento-item ${hecha ? 'realizada' : esLimite ? 'importante' : ''}">
+                    <div class="evento-info">
+                        <h4>${esLimite ? 'Fecha límite: ' : 'Evento: '}${SS.esc(a.titulo)}</h4>
+                        ${a.descripcion ? `<p>${SS.esc(a.descripcion)}</p>` : ''}
+                        ${SS.archivosActividad(a.id, a.archivos)}
+                        <span class="evento-fecha">${SS.fechaLarga(a.fecha)}</span>
+                        ${estado}
+                    </div>
+                </div>`;
+        }
+
+        function mostrarDia(fecha) {
+            seleccionada = fecha;
+            const delDia = actividades.filter((a) => a.fecha === fecha);
+            document.getElementById('titulo-dia').textContent = `Actividades del ${SS.fechaLarga(fecha)}`;
+            document.getElementById('eventos-dia').innerHTML = delDia.map(elemento).join('');
+            document.querySelectorAll('.dia.seleccionado').forEach((d) => d.classList.remove('seleccionado'));
+            const dia = document.querySelector(`[data-fecha="${fecha}"]`);
+            if (dia) dia.classList.add('seleccionado');
+        }
+
+        function dibujar() {
+            const anio = mes.getFullYear();
+            const numeroMes = mes.getMonth();
+            const titulo = mes.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+            document.getElementById('titulo-mes').textContent = '' + titulo.charAt(0).toUpperCase() + titulo.slice(1);
+
+            const porDia = {};
+            actividades.forEach((a) => { (porDia[a.fecha] = porDia[a.fecha] || []).push(a); });
+
+            const hoy = clave(new Date());
+            const diasDelMes = new Date(anio, numeroMes + 1, 0).getDate();
+            let html = DIAS.map((d) => `<span class="dia-nombre">${d}</span>`).join('');
+            html += '<span class="dia vacio"></span>'.repeat(new Date(anio, numeroMes, 1).getDay());
+
+            for (let dia = 1; dia <= diasDelMes; dia++) {
+                const fecha = clave(new Date(anio, numeroMes, dia));
+                const delDia = porDia[fecha] || [];
+                const limites = delDia.filter((a) => a.tipo !== 'evento');
+                const clase = limites.length ? (limites.every(realizada) ? ' realizada' : ' evento-importante')
+                    : delDia.length ? ' evento' : '';
+                const titulos = delDia.map((a) => a.titulo).join(', ');
+                const estiloHoy = fecha === hoy ? ' style="outline: 2px solid #1a237e; font-weight: 700;"' : '';
+                html += delDia.length
+                    ? `<span class="dia${clase} con-actividad${fecha === seleccionada ? ' seleccionado' : ''}" role="button" tabindex="0" data-fecha="${fecha}" title="${SS.esc(titulos)}"${estiloHoy}>${dia}</span>`
+                    : `<span class="dia"${estiloHoy}>${dia}</span>`;
+            }
+            document.getElementById('dias').innerHTML = html;
+        }
+
+        document.getElementById('dias').addEventListener('click', (evento) => {
+            const dia = evento.target.closest('[data-fecha]');
+            if (dia) mostrarDia(dia.dataset.fecha);
+        });
+        document.getElementById('dias').addEventListener('keydown', (evento) => {
+            const dia = evento.target.closest('[data-fecha]');
+            if (dia && (evento.key === 'Enter' || evento.key === ' ')) {
+                evento.preventDefault();
+                mostrarDia(dia.dataset.fecha);
+            }
+        });
+
+        function cambiarMes(delta) {
+            mes = new Date(mes.getFullYear(), mes.getMonth() + delta, 1);
+            dibujar();
+        }
+
+        document.getElementById('mes-anterior').addEventListener('click', () => cambiarMes(-1));
+        document.getElementById('mes-siguiente').addEventListener('click', () => cambiarMes(1));
+
+        if (sesion) {
+            SS.api('/estudiante/calendario')
+                .then((datos) => { actividades = datos.actividades; dibujar(); })
+                .catch((error) => SS.aviso(error.message, 'error'));
+        }
+    </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>

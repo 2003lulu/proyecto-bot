@@ -3,63 +3,358 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Servicio Social - Acceso</title>
+    <title>Iniciar sesión - Servicio Social</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul: #1f3576;
+            --azul-oscuro: #15255a;
+            --gris-engrane: #939598;
+            --lila: #9c9ccc;
+            --texto: #4a4b4f;
+            --gris: #6d6e71;
+            --borde: #d9dadc;
+            --fondo-pestanas: #eeeff1;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        [hidden] {
+            display: none !important;
+        }
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--texto);
+            background: #ffffff;
+        }
+        .acceso {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 40px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .acceso-logo {
+            width: 170px;
+            height: auto;
+        }
+        .acceso-titulo {
+            margin: 28px 0 32px;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--azul);
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .acceso-subtitulo {
+            margin: -22px 0 28px;
+            font-size: 14px;
+            color: var(--gris);
+            text-align: center;
+        }
+
+        .pestanas {
+            display: inline-flex;
+            gap: 4px;
+            padding: 6px;
+            margin-bottom: 36px;
+            border-radius: 16px;
+            background: var(--fondo-pestanas);
+        }
+        .pestanas button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 11px;
+            font: inherit;
+            font-size: 18px;
+            color: var(--gris);
+            background: transparent;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .pestanas button:hover {
+            color: var(--azul);
+        }
+        .pestanas button[aria-selected="true"] {
+            color: #ffffff;
+            background: var(--azul);
+        }
+        .pestanas button:focus-visible {
+            outline: 3px solid var(--lila);
+            outline-offset: 2px;
+        }
+
+        form {
+            width: 100%;
+        }
+        .campo {
+            margin-bottom: 26px;
+        }
+        .campo label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        .campo input {
+            width: 100%;
+            height: 54px;
+            padding: 0 16px;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            font: inherit;
+            font-size: 16px;
+            color: #222;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .campo input:focus {
+            outline: none;
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px rgba(156, 156, 204, 0.35);
+        }
+        .con-ojo {
+            position: relative;
+        }
+        .con-ojo input {
+            padding-right: 52px;
+        }
+        .con-ojo button {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            color: var(--gris);
+            background: transparent;
+            cursor: pointer;
+        }
+        .con-ojo button:hover {
+            color: var(--azul);
+        }
+        .recordarme {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: -10px 0 22px;
+            font-size: 14px;
+            color: var(--gris);
+            cursor: pointer;
+        }
+        .recordarme input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--azul);
+        }
+        .boton {
+            width: 100%;
+            height: 58px;
+            border: none;
+            border-radius: 11px;
+            font: inherit;
+            font-size: 18px;
+            color: #ffffff;
+            background: var(--azul);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .boton:hover {
+            background: var(--azul-oscuro);
+        }
+        .boton:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+        .error {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #b71c1c;
+            background: #fdecec;
+        }
+        .nota {
+            margin-top: 22px;
+            font-size: 15px;
+            color: var(--gris);
+            text-align: center;
+        }
+        .nota a {
+            color: var(--azul);
+            text-decoration: none;
+        }
+        .nota a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .acceso-titulo {
+                font-size: 19px;
+            }
+            .pestanas button {
+                padding: 10px 18px;
+                font-size: 16px;
+            }
+        }
+    </style>
 </head>
 <body>
+    <main class="acceso">
+        <img src="assets/logo-tecnm.png" alt="Escudo del Instituto Tecnológico de Tlaxiaco" class="acceso-logo">
+        <h1 class="acceso-titulo">INSTITUTO TECNOLÓGICO DE TLAXIACO</h1>
+        <p class="acceso-subtitulo">Sistema de Control de Servicio Social</p>
 
-    <!-- ========================================== -->
-    <!-- ENCABEZADO INSTITUCIONAL                   -->
-    <!-- ========================================== -->
-    <header class="header-acceso">
-        <div class="header-container">
-            <div class="logo-institucional">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <div class="logo-texto">
-                    <h1>Tecnológico Nacional de México</h1>
-                    <h2>Instituto Tecnológico de Tlaxiaco</h2>
+        <div class="pestanas" role="tablist" aria-label="Tipo de usuario">
+            <button type="button" role="tab" id="tab-estudiante" data-perfil="estudiante" aria-controls="formulario">Estudiantes</button>
+            <button type="button" role="tab" id="tab-personal" data-perfil="personal" aria-controls="formulario">Personal</button>
+        </div>
+
+        <p class="error" id="aviso-flechas" role="status" hidden style="width: 100%; margin: 0 0 24px;">
+            Por seguridad se cerró tu sesión. Inicia sesión de nuevo.
+        </p>
+
+        <form id="formulario" role="tabpanel" novalidate>
+            <div class="campo">
+                <label for="identificador" id="etiqueta-identificador">Número de control</label>
+                <input type="text" id="identificador" required autocomplete="username">
+            </div>
+            <div class="campo">
+                <label for="password">Contraseña</label>
+                <div class="con-ojo">
+                    <input type="password" id="password" required autocomplete="current-password">
+                    <button type="button" id="ver-password" aria-label="Mostrar contraseña"><i class="fas fa-eye"></i></button>
                 </div>
             </div>
-        </div>
-    </header>
+            <label class="recordarme">
+                <input type="checkbox" id="recordarme"> Recordarme
+            </label>
 
-    <!-- ========================================== -->
-    <!-- MENÚ DE ACCESO PRINCIPAL                   -->
-    <!-- ========================================== -->
-    <main class="main-acceso">
-        <div class="acceso-container">
-            <h2 class="acceso-titulo">Sistema de Control de Servicio Social</h2>
-            <p class="acceso-subtitulo">Selecciona tu perfil para iniciar sesión</p>
+            <button type="submit" class="boton" id="btn-entrar">Iniciar sesión</button>
+            <div class="error" id="error" role="alert" hidden></div>
+        </form>
 
-            <div class="acceso-opciones">
-                <!-- Opción Estudiante -->
-                <a href="login-estudiante.html" class="acceso-card estudiante-card">
-                    <div class="acceso-icono">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
-                    <h3>Estudiante</h3>
-                    <p>Consulta tu estatus, reportes y progreso</p>
-                    <span class="acceso-boton">Iniciar Sesión →</span>
-                </a>
-
-                <!-- Opción Personal -->
-                <a href="login-personal.html" class="acceso-card personal-card">
-                    <div class="acceso-icono">
-                        <i class="fas fa-user-tie"></i>
-                    </div>
-                    <h3>Personal Administrativo</h3>
-                    <p>Gestión de estudiantes, reportes y seguimiento</p>
-                    <span class="acceso-boton">Iniciar Sesión →</span>
-                </a>
-            </div>
-
-            <div class="acceso-footer">
-                <p>© 2026 Instituto Tecnológico de Tlaxiaco - Todos los derechos reservados</p>
-            </div>
-        </div>
+        <p class="nota" id="nota-estudiante">Si olvidaste tu contraseña, por favor acude a tu institución.</p>
+        <p class="nota" id="nota-personal" hidden>
+            <a href="recuperar.html?perfil=personal">¿Olvidaste tu contraseña?</a>
+        </p>
     </main>
 
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const PERFILES = {
+            estudiante: { rol: 'estudiante', etiqueta: 'Número de control', destino: 'estudiante.html' },
+            personal: { rol: 'administrador', etiqueta: 'Usuario o correo', destino: 'personal.html' }
+        };
+        const identificador = document.getElementById('identificador');
+        const password = document.getElementById('password');
+        const recordarme = document.getElementById('recordarme');
+        const error = document.getElementById('error');
+        let perfil = 'estudiante';
+
+        function elegirPerfil(nuevo, enfocar = true) {
+            perfil = PERFILES[nuevo] ? nuevo : 'estudiante';
+            document.querySelectorAll('.pestanas button').forEach((boton) => {
+                const activa = boton.dataset.perfil === perfil;
+                boton.setAttribute('aria-selected', activa);
+                boton.tabIndex = activa ? 0 : -1;
+            });
+            document.getElementById('formulario').setAttribute('aria-labelledby', 'tab-' + perfil);
+            document.getElementById('etiqueta-identificador').textContent = PERFILES[perfil].etiqueta;
+            document.getElementById('nota-estudiante').hidden = perfil !== 'estudiante';
+            document.getElementById('nota-personal').hidden = perfil !== 'personal';
+            error.hidden = true;
+
+            const recordado = SS.usuarioRecordado(perfil);
+            identificador.value = recordado || '';
+            recordarme.checked = !!recordado;
+            password.value = '';
+            history.replaceState(null, '', perfil === 'personal' ? '?perfil=personal' : location.pathname);
+            if (enfocar) (recordado ? password : identificador).focus({ preventScroll: true });
+        }
+
+        document.querySelector('.pestanas').addEventListener('click', (evento) => {
+            const boton = evento.target.closest('button');
+            if (boton) elegirPerfil(boton.dataset.perfil);
+        });
+        document.querySelector('.pestanas').addEventListener('keydown', (evento) => {
+            if (!['ArrowLeft', 'ArrowRight'].includes(evento.key)) return;
+            const otro = perfil === 'estudiante' ? 'personal' : 'estudiante';
+            elegirPerfil(otro, false);
+            document.getElementById('tab-' + otro).focus();
+        });
+
+        document.getElementById('ver-password').addEventListener('click', (evento) => {
+            const visible = password.type === 'password';
+            password.type = visible ? 'text' : 'password';
+            evento.currentTarget.innerHTML = `<i class="fas fa-eye${visible ? '-slash' : ''}"></i>`;
+            evento.currentTarget.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+
+        document.getElementById('formulario').addEventListener('input', () => { error.hidden = true; });
+
+        document.getElementById('formulario').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const usuario = identificador.value.trim();
+            if (!usuario || !password.value) {
+                error.textContent = `Escribe tu ${PERFILES[perfil].etiqueta.toLowerCase()} y tu contraseña`;
+                error.hidden = false;
+                return;
+            }
+
+            const boton = document.getElementById('btn-entrar');
+            boton.disabled = true;
+            boton.textContent = 'Verificando...';
+            try {
+                const datos = await SS.api('/auth/login', {
+                    method: 'POST',
+                    body: { identifier: usuario, password: password.value, rol: PERFILES[perfil].rol, recordar: recordarme.checked },
+                    esLogin: true
+                });
+                SS.guardarSesion(datos, recordarme.checked);
+                SS.usuarioRecordado(perfil, recordarme.checked ? usuario : null);
+                location.href = PERFILES[perfil].destino;
+            } catch (falla) {
+                error.textContent = falla.message;
+                error.hidden = false;
+                boton.disabled = false;
+                boton.textContent = 'Iniciar sesión';
+            }
+        });
+
+        function cerrarSiFlechas(persistida) {
+            const navegacion = performance.getEntriesByType('navigation')[0];
+            const conFlechas = persistida || (navegacion && navegacion.type === 'back_forward');
+            if (!conFlechas || !SS.token()) return false;
+            const sesion = SS.usuario();
+            SS.borrarSesion();
+            elegirPerfil(sesion && sesion.rol === 'administrador' ? 'personal' : 'estudiante', false);
+            document.getElementById('aviso-flechas').hidden = false;
+            return true;
+        }
+
+        function irAlPanelSiHaySesion() {
+            const sesionActiva = SS.usuario();
+            if (!SS.token() || !sesionActiva) return false;
+            location.replace(sesionActiva.rol === 'administrador' ? 'personal.html' : 'estudiante.html');
+            return true;
+        }
+        if (!cerrarSiFlechas(false) && !irAlPanelSiHaySesion()) {
+            const parametros = new URLSearchParams(location.search);
+            elegirPerfil(parametros.get('perfil') || 'estudiante');
+            document.getElementById('aviso-flechas').hidden = parametros.get('aviso') !== 'flechas';
+        }
+        window.addEventListener('pageshow', (evento) => {
+            if (evento.persisted) cerrarSiFlechas(true);
+        });
+    </script>
 </body>
 </html>

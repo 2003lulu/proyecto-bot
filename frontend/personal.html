@@ -7,196 +7,162 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .rezago-cabecera {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .rezago-cabecera .section-title {
+            margin-bottom: 0;
+        }
+        .rezago-nota {
+            margin: 6px 0 14px;
+            font-size: 13px;
+            color: #777;
+        }
+        .btn-recordar {
+            padding: 6px 12px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .rezago-enviado {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #777;
+        }
+    </style>
 </head>
 <body>
 
-    <!-- ========================================== -->
-    <!-- VERIFICACIÓN DE SESIÓN                     -->
-    <!-- ========================================== -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const fromLogin = sessionStorage.getItem('login_personal');
-            if (!fromLogin) {
-                console.log('⚠️ Modo demo - Sin sesión activa');
-            } else {
-                console.log('✅ Sesión iniciada como personal');
-            }
-            mostrarFechaPersonal();
-        });
+    <header id="encabezado" class="page-header personal-header"></header>
 
-        function mostrarFechaPersonal() {
-            const hoy = new Date();
-            const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
-            const fechaFormateada = hoy.toLocaleDateString('es-MX', opciones);
-            const el = document.getElementById('fecha-hoy-personal');
-            if (el) el.textContent = fechaFormateada;
-        }
-    </script>
-
-    <!-- ========================================== -->
-    <!-- ENCABEZADO                                 -->
-    <!-- ========================================== -->
-    <header class="page-header personal-header">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Ing. Isaac Aquino Aquino</span>
-                <span class="user-role personal-role">Coordinador</span>
-                <a href="index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- ========================================== -->
-    <!-- CONTENIDO PRINCIPAL                        -->
-    <!-- ========================================== -->
     <main class="main-content">
         <div class="dashboard-container">
 
-            <!-- Panel de bienvenida personal -->
             <section class="welcome-panel personal-panel">
                 <div class="welcome-header">
                     <div>
-                        <h2>👔 Panel de Administración</h2>
-                        <p>Bienvenido, <strong>Ing. Isaac Aquino Aquino</strong></p>
+                        <h2>Panel de Administración</h2>
+                        <p><span id="bienvenida">Bienvenido</span>, <strong id="nombre-personal"></strong> · <span id="periodo"></span></p>
                     </div>
                     <div class="fecha-actual">
-                        <i class="fas fa-calendar-day"></i>
+                        
                         <span id="fecha-hoy-personal"></span>
                     </div>
                 </div>
 
-                <!-- Estadísticas rápidas -->
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <i class="fas fa-users stat-icon"></i>
+                        
                         <div class="stat-info">
-                            <span class="stat-number">156</span>
+                            <span class="stat-number" id="ind-activos">—</span>
                             <span class="stat-label">Estudiantes activos</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <i class="fas fa-file-alt stat-icon"></i>
+                        
                         <div class="stat-info">
-                            <span class="stat-number">312</span>
-                            <span class="stat-label">Reportes recibidos</span>
+                            <span class="stat-number" id="ind-recibidos">—</span>
+                            <span class="stat-label">Entregas recibidas</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <i class="fas fa-clock stat-icon"></i>
+                        
                         <div class="stat-info">
-                            <span class="stat-number">45</span>
+                            <span class="stat-number" id="ind-pendientes">—</span>
                             <span class="stat-label">Pendientes de revisión</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <i class="fas fa-check-circle stat-icon"></i>
+                        
                         <div class="stat-info">
-                            <span class="stat-number">89</span>
-                            <span class="stat-label">Liberaciones este mes</span>
+                            <span class="stat-number" id="ind-cumplimiento">—</span>
+                            <span class="stat-label">Cumplimiento de entregas</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        
+                        <div class="stat-info">
+                            <span class="stat-number" id="ind-liberados">—</span>
+                            <span class="stat-label">Estudiantes liberados</span>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Acciones del personal -->
             <section class="admin-actions">
-                <h3 class="section-title">📋 Gestión Administrativa</h3>
+                <h3 class="section-title">Gestión Administrativa</h3>
                 <div class="actions-grid">
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/registrar-estudiante.html'">
-                        <i class="fas fa-user-plus admin-icon"></i>
+                    <a class="admin-card" href="modulos/personal/registrar-estudiante.html" style="text-decoration: none; color: inherit;">
+                        
                         <h4>Registrar Estudiante</h4>
                         <p>Nuevo ingreso al servicio social</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/revisar-reportes.html'">
-                        <i class="fas fa-file-signature admin-icon"></i>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/estudiantes.html" style="text-decoration: none; color: inherit;">
+                        <h4>Estudiantes Registrados</h4>
+                        <p>Lista completa: buscar, ver, editar o eliminar</p>
+                        <span class="admin-hint">Clic para abrir →</span>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/actividades.html" style="text-decoration: none; color: inherit;">
+                        
+                        <h4>Actividades</h4>
+                        <p>Agregar solicitudes y reportes</p>
+                        <span class="admin-hint">Clic para abrir →</span>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/revisar-reportes.html" style="text-decoration: none; color: inherit;">
+                        
                         <h4>Revisar Reportes</h4>
-                        <p>Validar entregas bimestrales</p>
+                        <p>Aprobar o devolver solicitudes y reportes</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/generar-reportes.html'">
-                        <i class="fas fa-download admin-icon"></i>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/generar-reportes.html" style="text-decoration: none; color: inherit;">
+                        
                         <h4>Generar Reportes</h4>
-                        <p>Exportar estadísticas y listados</p>
+                        <p>Exportar listas e indicadores</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/notificaciones.html'">
-                        <i class="fas fa-bell admin-icon"></i>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/notificaciones.html" style="text-decoration: none; color: inherit;">
                         <h4>Notificaciones</h4>
-                        <p>Enviar recordatorios a estudiantes</p>
+                        <p>Avisos, correos y consultas del chatbot</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/cartas-liberacion.html'">
-                        <i class="fas fa-print admin-icon"></i>
-                        <h4>Cartas de Liberación</h4>
-                        <p>Generar y firmar cartas</p>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/cartas-liberacion.html" style="text-decoration: none; color: inherit;">
+                        
+                        <h4>Constancia de Terminación</h4>
+                        <p>Generar constancias de liberación</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
-                    <div class="admin-card" onclick="window.location.href='modulos/personal/configuracion.html'">
-                        <i class="fas fa-cog admin-icon"></i>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/configuracion.html" style="text-decoration: none; color: inherit;">
+                        
                         <h4>Configuración</h4>
-                        <p>Parametrizar fechas y actividades</p>
+                        <p>Periodo, plazos, contacto y programas</p>
                         <span class="admin-hint">Clic para abrir →</span>
-                    </div>
+                    </a>
+                    <a class="admin-card" href="modulos/personal/personal-administrativo.html" id="tarjeta-personal" hidden style="text-decoration: none; color: inherit;">
+                        <h4>Personal Administrativo</h4>
+                        <p>Agregar, editar o eliminar cuentas del personal</p>
+                        <span class="admin-hint">Clic para abrir →</span>
+                    </a>
                 </div>
             </section>
 
-            <!-- Lista de estudiantes recientes -->
-            <section class="recent-students">
-                <h3 class="section-title">📋 Últimos estudiantes registrados</h3>
+            <section class="recent-students" id="seccion-rezago" hidden>
+                <div class="rezago-cabecera">
+                    <h3 class="section-title">Estudiantes con reportes vencidos</h3>
+                    <button type="button" class="ss-boton naranja" id="recordar-todos">Enviar recordatorio a todos</button>
+                </div>
+                <p class="rezago-nota">Cuando el estudiante sube la actividad, desaparece de esta lista.</p>
                 <div class="table-container">
                     <table class="students-table">
                         <thead>
-                            <tr>
-                                <th>No. Control</th>
-                                <th>Nombre</th>
-                                <th>Carrera</th>
-                                <th>Horas</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
+                            <tr><th>No. Control</th><th>Nombre</th><th>Reporte</th><th>Fecha límite</th><th>Días vencido</th><th>Recordatorio</th><th>Expediente</th></tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>21620233</td>
-                                <td>Antonia Martínez Sandoval</td>
-                                <td>Ing. Sistemas</td>
-                                <td>350/500</td>
-                                <td><span class="badge-active">Activo</span></td>
-                                <td>
-                                    <button class="btn-action" onclick="alert('👁️ Ver detalles de Antonia')"><i class="fas fa-eye"></i></button>
-                                    <button class="btn-action" onclick="alert('✏️ Editar Antonia')"><i class="fas fa-edit"></i></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>21620245</td>
-                                <td>Luis Pérez Hernández</td>
-                                <td>Ing. Industrial</td>
-                                <td>420/500</td>
-                                <td><span class="badge-active">Activo</span></td>
-                                <td>
-                                    <button class="btn-action" onclick="alert('👁️ Ver detalles de Luis')"><i class="fas fa-eye"></i></button>
-                                    <button class="btn-action" onclick="alert('✏️ Editar Luis')"><i class="fas fa-edit"></i></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>21620267</td>
-                                <td>María García López</td>
-                                <td>Ing. Civil</td>
-                                <td>500/500</td>
-                                <td><span class="badge-completed">Liberado</span></td>
-                                <td>
-                                    <button class="btn-action" onclick="alert('👁️ Ver detalles de María')"><i class="fas fa-eye"></i></button>
-                                    <button class="btn-action" onclick="alert('📄 Ver carta de liberación')"><i class="fas fa-file-pdf"></i></button>
-                                </td>
-                            </tr>
-                        </tbody>
+                        <tbody id="tabla-rezago"></tbody>
                     </table>
                 </div>
             </section>
@@ -204,6 +170,76 @@
         </div>
     </main>
 
-    <script src="../script.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('administrador');
+
+        const botonExpediente = (id) =>
+            `<a class="btn-action" href="modulos/personal/expediente.html?id=${id}" title="Ver expediente" aria-label="Ver expediente">Ver</a>`;
+
+        async function cargarIndicadores() {
+            const { indicadores, rezago, periodo } = await SS.api('/admin/indicadores');
+            document.getElementById('periodo').textContent = periodo ? `Periodo ${periodo.nombre}` : 'Sin periodo activo';
+            document.getElementById('ind-activos').textContent = indicadores.estudiantes_activos;
+            document.getElementById('ind-recibidos').textContent = indicadores.reportes_recibidos;
+            document.getElementById('ind-pendientes').textContent = indicadores.pendientes_revision;
+            document.getElementById('ind-cumplimiento').textContent =
+                indicadores.cumplimiento != null ? indicadores.cumplimiento + '%' : 'N/D';
+            document.getElementById('ind-liberados').textContent = indicadores.liberados;
+
+            document.getElementById('seccion-rezago').hidden = rezago.length === 0;
+            document.getElementById('tabla-rezago').innerHTML = rezago.map((r) => `
+                <tr>
+                    <td>${SS.esc(r.numero_control)}</td>
+                    <td>${SS.esc(r.nombre)}</td>
+                    <td>${SS.esc(r.actividad)}</td>
+                    <td>${SS.fechaCorta(r.fecha_limite)}</td>
+                    <td><span class="ss-etiqueta vencido">${r.dias_vencido} día(s)</span></td>
+                    <td>
+                        <button type="button" class="ss-boton naranja btn-recordar" data-estudiante="${r.id}" data-actividad="${r.actividad_id}">
+                            ${r.ultimo_recordatorio ? 'Enviar otro' : 'Enviar recordatorio'}
+                        </button>
+                        ${r.ultimo_recordatorio ? `<small class="rezago-enviado">Enviado el ${SS.esc(SS.fechaCorta(r.ultimo_recordatorio))}</small>` : ''}
+                    </td>
+                    <td>${botonExpediente(r.id)}</td>
+                </tr>`).join('');
+        }
+
+        if (sesion) {
+            document.getElementById('nombre-personal').textContent = sesion.nombre;
+            const saludo = (sexo) => { document.getElementById('bienvenida').textContent = sexo === 'Femenino' ? 'Bienvenida' : 'Bienvenido'; };
+            saludo(sesion.sexo);
+            SS.api('/perfil').then(({ perfil }) => saludo(perfil.sexo)).catch(() => {});
+            document.getElementById('fecha-hoy-personal').textContent =
+                new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            cargarIndicadores().catch((error) => SS.aviso(error.message, 'error'));
+
+            async function recordar(boton, cuerpo) {
+                const resultado = await SS.conBoton(boton, () =>
+                    SS.api('/admin/recordatorios/vencidos', { method: 'POST', body: cuerpo }));
+                if (!resultado) return;
+                SS.aviso(resultado.message);
+                cargarIndicadores().catch((error) => SS.aviso(error.message, 'error'));
+            }
+            document.getElementById('tabla-rezago').addEventListener('click', (evento) => {
+                const boton = evento.target.closest('.btn-recordar');
+                if (boton && SS.confirmarEnvio('¿Estás segura de enviar el recordatorio a este estudiante?')) {
+                    recordar(boton, { estudiante_id: Number(boton.dataset.estudiante), actividad_id: Number(boton.dataset.actividad) });
+                }
+            });
+            document.getElementById('recordar-todos').addEventListener('click', (evento) => {
+                if (SS.confirmarEnvio('¿Estás segura de enviar un recordatorio a todos los estudiantes con actividades vencidas?')) {
+                    recordar(evento.currentTarget, { todos: true });
+                }
+            });
+
+            SS.api('/perfil').then(({ perfil }) => {
+                document.getElementById('tarjeta-personal').hidden = !perfil.administrador_sistema;
+            }).catch(() => {});
+        }
+    </script>
+    <script src="/script.js"></script>
 </body>
 </html>

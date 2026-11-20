@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constancia de Liberación de Servicio Social</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #111;
+            background: #e9ecf5;
+            padding: 24px;
+        }
+        .barra {
+            max-width: 800px;
+            margin: 0 auto 16px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            font-family: Arial, sans-serif;
+        }
+        .barra button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            background: #1a237e;
+            cursor: pointer;
+        }
+        .barra button.secundario { color: #333; background: #cfd8dc; }
+        .hoja {
+            max-width: 800px;
+            min-height: 1000px;
+            margin: 0 auto;
+            padding: 64px 72px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        .membrete {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 16px;
+            border-bottom: 3px double #1a237e;
+        }
+        .membrete img { width: 90px; height: auto; }
+        .membrete h1 { font-size: 18px; color: #1a237e; }
+        .membrete h2 { font-size: 15px; font-weight: normal; margin-top: 2px; }
+        .membrete p { font-size: 12px; color: #444; margin-top: 2px; }
+        .folio { margin-top: 28px; text-align: right; font-size: 14px; line-height: 1.6; }
+        h3 {
+            margin: 40px 0 28px;
+            text-align: center;
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+        .cuerpo p { font-size: 16px; line-height: 1.9; text-align: justify; margin-bottom: 18px; }
+        .firma { margin-top: 110px; text-align: center; font-size: 15px; }
+        .firma .linea { width: 320px; max-width: 100%; margin: 0 auto 8px; border-top: 1px solid #111; }
+        .lema { margin-top: 60px; text-align: center; font-size: 12px; font-style: italic; color: #444; }
+        .error { font-family: Arial, sans-serif; text-align: center; padding: 80px 20px; color: #b71c1c; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .barra { display: none; }
+            .hoja { box-shadow: none; max-width: none; min-height: 0; padding: 40px 48px; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .hoja { padding: 32px 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="barra">
+        <button class="secundario" onclick="window.close()">Cerrar</button>
+        <button id="btn-imprimir" hidden onclick="window.print()">Imprimir o guardar como PDF</button>
+    </div>
+
+    <main class="hoja" id="hoja">
+        <p class="error">Cargando constancia...</p>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.usuario();
+        const id = new URLSearchParams(location.search).get('id') || (sesion && sesion.estudiante_id);
+
+        async function cargar() {
+            const { constancia: c } = await SS.api(`/constancia/${encodeURIComponent(id)}`);
+            document.title = `Constancia ${c.folio} - ${c.nombre}`;
+            document.getElementById('hoja').innerHTML = `
+                <div class="membrete">
+                    <img src="/assets/logo-tecnm.png" alt="Tecnológico Nacional de México">
+                    <div>
+                        <h1>Tecnológico Nacional de México</h1>
+                        <h2>Instituto Tecnológico de Tlaxiaco</h2>
+                        <p>Departamento de Gestión Tecnológica y Vinculación · Oficina de Servicio Social</p>
+                    </div>
+                </div>
+
+                <div class="folio">
+                    <strong>Folio:</strong> ${SS.esc(c.folio)}<br>
+                    Heroica Ciudad de Tlaxiaco, Oaxaca, a ${SS.fechaLarga(c.fecha)}
+                </div>
+
+                <h3>CONSTANCIA DE LIBERACIÓN DE SERVICIO SOCIAL</h3>
+
+                <div class="cuerpo">
+                    <p><strong>A QUIEN CORRESPONDA:</strong></p>
+                    <p>
+                        Por medio de la presente se hace constar que <strong>${SS.esc(c.nombre)}</strong>, con número de control
+                        <strong>${SS.esc(c.numero_control)}</strong>, estudiante de la carrera de <strong>${SS.esc(c.carrera)}</strong>,
+                        concluyó satisfactoriamente su Servicio Social${c.programa ? ` en el programa <strong>${SS.esc(c.programa)}</strong>` : ''}${c.dependencia ? `, en <strong>${SS.esc(c.dependencia)}</strong>` : ''},
+                        durante el periodo <strong>${SS.esc(c.periodo || '')}</strong>${c.fecha_inicio ? `, iniciado el ${SS.fechaLarga(c.fecha_inicio)}` : ''}.
+                    </p>
+                    <p>
+                        Acreditó un total de <strong>${c.horas} horas</strong> y entregó la totalidad de sus reportes bimestrales,
+                        los cuales fueron aprobados.
+                    </p>
+                    <p>
+                        Se extiende la presente para los fines que a la persona interesada convengan.
+                    </p>
+                </div>
+
+                <div class="firma">
+                    <div class="linea"></div>
+                    <strong>${SS.esc(c.firmante_nombre)}</strong><br>
+                    ${SS.esc(c.firmante_puesto)}
+                </div>
+
+                <p class="lema">“Educación, Ciencia y Tecnología, Progresos día con día” ®</p>`;
+            document.getElementById('btn-imprimir').hidden = false;
+        }
+
+        if (!SS.token() || !sesion) {
+            location.replace('/index.html');
+        } else {
+            cargar().catch((error) => {
+                document.getElementById('hoja').innerHTML = `<p class="error">${SS.esc(error.message)}</p>`;
+            });
+        }
+    </script>
+</body>
+</html>

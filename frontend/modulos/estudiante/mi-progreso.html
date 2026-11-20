@@ -123,7 +123,7 @@
             position: relative;
         }
         .recomendaciones ul li::before {
-            content: '💡';
+            content: '•';
             position: absolute;
             left: 0;
         }
@@ -131,129 +131,129 @@
 </head>
 <body>
 
-    <header class="page-header" style="padding: 12px 32px;">
-        <div class="header-container">
-            <div class="header-logo">
-                <img src="https://www.tecnm.mx/images/logo-tecnm.png" alt="TecNM Logo" class="logo-img">
-                <h1>Sistema de Servicio Social</h1>
-            </div>
-            <div class="header-user">
-                <span class="user-name">Antonia Martínez Sandoval</span>
-                <span class="user-role">Estudiante</span>
-                <span class="user-control">21620233</span>
-                <a href="../../index.html" class="btn-salir" onclick="sessionStorage.clear()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
 
     <main class="main-content">
         <div class="module-container">
             <div class="module-header">
-                <h2>📊 Mi Progreso</h2>
+                <h2>Mi Progreso</h2>
                 <a href="../../estudiante.html" class="btn-volver-modulo">
-                    <i class="fas fa-arrow-left"></i> Volver al panel
+                    <i class="fas fa-arrow-left"></i> Atrás
                 </a>
             </div>
 
             <div class="progreso-grid">
-                <!-- Resumen general -->
                 <div class="progreso-card">
-                    <h3>📈 Resumen General</h3>
-                    <span class="valor-grande">70%</span>
-                    <span class="valor-label">de avance completado</span>
+                    <h3>Resumen General</h3>
+                    <span class="valor-grande" id="porcentaje">—</span>
+                    <span class="valor-label">de las horas completadas</span>
                     <div class="progreso-detalle">
                         <div class="detalle-item">
-                            <span class="label">Horas registradas</span>
-                            <span class="value">350 / 500 hrs</span>
+                            <span class="label">Horas aprobadas</span>
+                            <span class="value" id="horas">—</span>
                         </div>
                         <div class="detalle-item">
-                            <span class="label">Reportes entregados</span>
-                            <span class="value">2 / 4 bimestres</span>
-                        </div>
-                        <div class="detalle-item">
-                            <span class="label">Promedio actual</span>
-                            <span class="value">77.5%</span>
+                            <span class="label">Reportes aprobados</span>
+                            <span class="value" id="reportes">—</span>
                         </div>
                         <div class="detalle-item">
                             <span class="label">Estado</span>
-                            <span class="value"><span class="badge-calif aprobado">✅ Activo</span></span>
+                            <span class="value"><span class="badge-calif aprobado" id="estado">—</span></span>
                         </div>
                     </div>
                     <div style="margin-top: 16px;">
                         <div class="bimestre-bar">
                             <div class="bar-label">
-                                <span>Progreso general</span>
-                                <span>70%</span>
+                                <span>Progreso de horas</span>
+                                <span id="porcentaje-barra">—</span>
                             </div>
                             <div class="bar-track">
-                                <div class="bar-fill azul" style="width: 70%;"></div>
+                                <div class="bar-fill azul" id="barra-general" style="width: 0%;"></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Calificaciones por bimestre -->
                 <div class="progreso-card">
-                    <h3>📝 Calificaciones por Bimestre</h3>
-                    <div class="bimestre-bar">
-                        <div class="bar-label">
-                            <span>1er Bimestre</span>
-                            <span>85% <span class="badge-calif aprobado">Aprobado</span></span>
-                        </div>
-                        <div class="bar-track">
-                            <div class="bar-fill verde" style="width: 85%;"></div>
-                        </div>
-                    </div>
-                    <div class="bimestre-bar">
-                        <div class="bar-label">
-                            <span>2do Bimestre</span>
-                            <span>70% <span class="badge-calif aprobado">Aprobado</span></span>
-                        </div>
-                        <div class="bar-track">
-                            <div class="bar-fill azul" style="width: 70%;"></div>
-                        </div>
-                    </div>
-                    <div class="bimestre-bar">
-                        <div class="bar-label">
-                            <span>3er Bimestre</span>
-                            <span>0% <span class="badge-calif pendiente">⏳ Pendiente</span></span>
-                        </div>
-                        <div class="bar-track">
-                            <div class="bar-fill naranja" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                    <div class="bimestre-bar">
-                        <div class="bar-label">
-                            <span>4to Bimestre</span>
-                            <span>0% <span class="badge-calif pendiente">⏳ Pendiente</span></span>
-                        </div>
-                        <div class="bar-track">
-                            <div class="bar-fill rojo" style="width: 0%;"></div>
-                        </div>
-                    </div>
+                    <h3>Avance por Bimestre</h3>
+                    <div id="bimestres"></div>
                 </div>
 
-                <!-- Recomendaciones -->
                 <div class="progreso-card" style="grid-column: 1 / -1;">
-                    <h3>💡 Recomendaciones para mejorar</h3>
+                    <h3>Qué sigue</h3>
                     <div class="recomendaciones">
-                        <h4>Basado en tu progreso actual:</h4>
-                        <ul>
-                            <li>Falta entregar el 3er bimestre - Tienes 45 días para completarlo</li>
-                            <li>Te faltan 150 horas para completar las 500 requeridas</li>
-                            <li>Promedio actual: 77.5% - Sigue así para mantener tu calificación</li>
-                            <li>Revisa el calendario para las próximas fechas límite</li>
-                        </ul>
+                        <h4>Con base en tu progreso actual:</h4>
+                        <ul id="recomendaciones"></ul>
                     </div>
-                    <button class="btn-reporte primary" style="margin-top: 16px; width:100%;" onclick="alert('📊 Generando reporte detallado de progreso...')">
-                        <i class="fas fa-file-pdf"></i> Generar reporte de progreso
-                    </button>
                 </div>
             </div>
         </div>
     </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('estudiante');
+
+        function barraBimestre(b) {
+            const aprobado = b.estatus === 'aprobado';
+            const etiqueta = b.entrega_id ? SS.ESTATUS[b.estatus].texto : 'Sin entregar';
+            const valor = aprobado ? 100 : 0;
+            const color = !aprobado ? 'naranja' : valor >= 80 ? 'verde' : 'azul';
+            return `
+                <div class="bimestre-bar">
+                    <div class="bar-label">
+                        <span>${SS.esc(b.titulo)}</span>
+                        <span>${aprobado ? valor + '/100 ' : ''}<span class="badge-calif ${aprobado ? 'aprobado' : 'pendiente'}">${etiqueta}</span></span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill ${color}" style="width: ${valor}%;"></div>
+                    </div>
+                </div>`;
+        }
+
+        function recomendaciones({ estudiante, bimestres, liberacion }) {
+            const lista = [];
+            if (liberacion.liberado) return ['Tu Servicio Social está liberado. Descarga tu constancia en "Liberación".'];
+
+            bimestres.filter((b) => b.estatus === 'con_observaciones')
+                .forEach((b) => lista.push(`${b.titulo}: corrige las observaciones y sube una nueva versión.`));
+            const siguiente = bimestres.find((b) => !b.entrega_id);
+            if (siguiente) {
+                lista.push(siguiente.dias_restantes < 0
+                    ? `${siguiente.titulo}: venció hace ${-siguiente.dias_restantes} día(s); entrégalo cuanto antes.`
+                    : `${siguiente.titulo}: tienes ${siguiente.dias_restantes} día(s) para entregarlo.`);
+            }
+            if (!liberacion.horas_completas) {
+                lista.push(`Te faltan ${liberacion.horas_faltantes} horas para completar las ${estudiante.horas_requeridas} requeridas.`);
+            }
+            if (liberacion.elegible) lista.push('Ya cumples los requisitos: la oficina generará tu constancia de liberación.');
+            if (!lista.length) lista.push('Vas al corriente. Tus reportes entregados están en revisión.');
+            return lista;
+        }
+
+        async function cargar() {
+            const datos = await SS.api('/estudiante/resumen');
+            const { estudiante, bimestres, liberacion } = datos;
+            const porcentaje = Math.min(100, Math.round((estudiante.horas_acumuladas / estudiante.horas_requeridas) * 100)) + '%';
+
+            document.getElementById('porcentaje').textContent = porcentaje;
+            document.getElementById('porcentaje-barra').textContent = porcentaje;
+            document.getElementById('barra-general').style.width = porcentaje;
+            document.getElementById('horas').textContent = `${estudiante.horas_acumuladas} / ${estudiante.horas_requeridas} hrs`;
+            document.getElementById('reportes').textContent = `${liberacion.reportes_aprobados} / ${liberacion.reportes_totales} bimestres`;
+            document.getElementById('estado').textContent = estudiante.estado;
+
+            document.getElementById('bimestres').innerHTML = bimestres.length
+                ? bimestres.map(barraBimestre).join('')
+                : '<div class="ss-vacio">Aún no hay reportes asignados.</div>';
+            document.getElementById('recomendaciones').innerHTML =
+                recomendaciones(datos).map((texto) => `<li>${SS.esc(texto)}</li>`).join('');
+        }
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
+    </script>
+    <script src="/script.js"></script>
 
 </body>
 </html>
