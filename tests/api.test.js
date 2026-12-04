@@ -9,6 +9,7 @@ const path = require('node:path');
 const PUERTO = 3987;
 const BASE = `http://localhost:${PUERTO}/api`;
 const carpetaArchivos = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-uploads-'));
+const carpetaRespaldos = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-respaldos-'));
 
 let servidor;
 let salidaServidor = '';
@@ -52,7 +53,7 @@ before(async () => {
         cwd: path.join(__dirname, '..'),
         env: {
             ...process.env, PORT: String(PUERTO), NODE_ENV: 'test', DATA_DIR: 'memory',
-            UPLOADS_DIR: carpetaArchivos, DATABASE_URL: '', SMTP_HOST: '', CLOUDINARY_URL: '', APP_URL: ''
+            UPLOADS_DIR: carpetaArchivos, RESPALDOS_DIR: carpetaRespaldos, DATABASE_URL: '', SMTP_HOST: '', CLOUDINARY_URL: '', APP_URL: ''
         },
         stdio: ['ignore', 'pipe', 'ignore']
     });
@@ -315,6 +316,55 @@ test('constancia hecha por la oficina por su cuenta: libera, avisa y sigue el mi
     assert.equal((await api(`/admin/constancia-terminacion/${maria}`, { metodo: 'DELETE', token: tokens.admin })).estado, 200);
     assert.equal((await api(`/admin/liberaciones/${maria}`, { metodo: 'DELETE', token: tokens.admin })).estado, 200);
     assert.ok((await lista()).elegibles.some((e) => e.id === maria));
+});
+
+test('tarjeta de control (TecNM-VI-PO-002-06): se asigna a quien ya completó, se llena en línea y la oficina la aprueba', async () => {
+    const elegibles = (await api('/admin/tarjeta-elegibles', { token: tokens.admin })).datos.estudiantes;
+    const maria = elegibles.find((e) => e.numero_control === '21620267');
+    assert.ok(maria, 'María debe poder recibir su Tarjeta de Control (completó horas y reportes)');
+
+    const antoniaId = (await api('/estudiante/resumen', { token: tokens.antonia })).datos.estudiante.id;
+    const crear = (id) => api('/admin/actividades', {
+        metodo: 'POST', token: tokens.admin,
+        cuerpo: { tipo: 'tarjeta_control', titulo: 'Tarjeta de Control de Servicio Social', fecha_limite: '2026-12-31', destinatarios: 'especifico', estudiante_id: id }
+    });
+    assert.equal((await crear(antoniaId)).estado, 409, 'Antonia aún no cumple los requisitos');
+
+    const asignada = await crear(maria.id);
+    assert.equal(asignada.estado, 201);
+    const actividadId = asignada.datos.actividad_id;
+    assert.equal((await crear(maria.id)).estado, 409, 'no se asigna dos veces');
+
+    const { tarjeta: t, formulario: f } = (await api('/estudiante/tarjeta', { token: tokens.maria })).datos;
+    assert.equal(t.actividad_id, actividadId);
+    assert.equal(t.manual, false);
+    assert.ok(f.automaticos.numero_control === '21620267' && f.automaticos.horas);
+    assert.equal(f.expediente_items.length, 12, 'el formulario trae las 12 casillas del expediente');
+    assert.equal(f.expediente.reportes, true, 'reportes bimestrales viene marcado por omisión');
+    assert.equal(f.expediente.constancia_oficial, false, 'constancia oficial viene sin marcar');
+
+    assert.equal((await api(`/estudiante/tarjeta/${actividadId}/documento`, { token: tokens.maria })).estado, 200);
+    assert.equal((await api(`/estudiante/tarjeta/${actividadId}`, { metodo: 'POST', token: tokens.maria, cuerpo: { datos: {} } })).estado, 400);
+    const enviada = await api(`/estudiante/tarjeta/${actividadId}`, { metodo: 'POST', token: tokens.maria, cuerpo: { datos: { periodo_ciclo: 'julio_diciembre', observaciones: 'Sin observaciones', expediente: ['solicitud', 'plan', 'reportes', 'reporte_final', 'constancia_oficial'] } } });
+    assert.equal(enviada.estado, 201);
+    const entregaId = enviada.datos.entrega_id;
+
+    assert.equal((await api(`/tarjeta-documento/${entregaId}`, { token: tokens.admin })).estado, 200);
+    assert.equal((await api(`/tarjeta-documento/${entregaId}`, { token: tokens.luis })).estado, 404);
+
+    assert.equal((await api(`/admin/entregas/${entregaId}/revision`, { metodo: 'POST', token: tokens.admin, cuerpo: { resultado: 'con_observaciones', comentarios: 'Corrige el domicilio' } })).estado, 200);
+    assert.ok((await campana(tokens.maria)).some((n) => /Tarjeta de Control con observaciones/.test(n.asunto)));
+    assert.equal((await api(`/estudiante/tarjeta/${actividadId}`, { metodo: 'POST', token: tokens.maria, cuerpo: { datos: { periodo_ciclo: 'julio_diciembre' } } })).estado, 201);
+
+    const aprobada = await api(`/admin/entregas/${entregaId}/revision`, { metodo: 'POST', token: tokens.admin, cuerpo: { resultado: 'aprobado' } });
+    assert.equal(aprobada.estado, 200);
+    assert.match(aprobada.datos.message, /Constancia de Terminación está en proceso/);
+    assert.ok((await campana(tokens.maria)).some((n) => /Tarjeta de Control aprobada/.test(n.asunto) && /en proceso/.test(n.mensaje)));
+    assert.equal((await api('/estudiante/tarjeta', { token: tokens.maria })).datos.tarjeta.estatus, 'aprobado');
+
+    // Se elimina la Tarjeta de Control para dejar a María como estaba (lista para las pruebas de liberación)
+    assert.equal((await api(`/admin/actividades/${actividadId}`, { metodo: 'DELETE', token: tokens.admin })).estado, 200);
+    assert.equal((await api('/estudiante/tarjeta', { token: tokens.maria })).datos.tarjeta, null);
 });
 
 test('liberación: solo procede con horas y reportes completos', async () => {
@@ -1611,4 +1661,32 @@ test('liberación: un liberado sin Constancia de Terminación regresa a Listos p
     const e = (await api(`/admin/estudiantes/${liberado.id}`, { token: tokens.admin })).datos.estudiante;
     assert.deepEqual([e.estado, e.folio_liberacion, e.fecha_liberacion], ['Activo', null, null]);
     assert.equal((await regresar(tokens.admin)).estado, 409);
+});
+
+test('copia de seguridad: se crea, se descarga y el día se guarda solo', async () => {
+    const config = async () => (await api('/admin/configuracion', { token: tokens.admin })).datos;
+    const inicial = await config();
+    assert.equal(inicial.respaldo.dia_maximo, 28);
+    assert.equal(inicial.configuracion.respaldo_dia, '28');
+
+    // El día de la copia se puede cambiar (1 a 28); fuera de rango se rechaza
+    assert.equal((await api('/admin/configuracion', { metodo: 'PUT', token: tokens.admin, cuerpo: { respaldo_dia: 31 } })).estado, 400);
+    assert.equal((await api('/admin/configuracion', { metodo: 'PUT', token: tokens.admin, cuerpo: { respaldo_dia: 15 } })).estado, 200);
+    assert.equal((await config()).configuracion.respaldo_dia, '15');
+
+    const creada = await api('/admin/respaldo', { metodo: 'POST', token: tokens.admin });
+    assert.equal(creada.estado, 200);
+    assert.match(creada.datos.message, /registro\(s\)/);
+    assert.ok(creada.datos.carpeta);
+
+    const despues = await config();
+    assert.ok(despues.configuracion.respaldo_ultimo, 'se guarda sola la fecha de la última copia');
+
+    const descarga = await api('/admin/respaldo/descargar', { token: tokens.admin });
+    assert.equal(descarga.estado, 200);
+    assert.ok(descarga.datos.tablas.estudiantes && descarga.datos.tablas.configuracion, 'incluye las tablas');
+
+    assert.equal((await api('/admin/respaldo', { metodo: 'POST', token: tokens.luis })).estado, 403);
+    assert.equal((await api('/admin/configuracion', { metodo: 'PUT', token: tokens.admin, cuerpo: { respaldo_automatico: false } })).estado, 200);
+    assert.equal((await config()).configuracion.respaldo_automatico, 'false');
 });

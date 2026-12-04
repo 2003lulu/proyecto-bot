@@ -96,7 +96,7 @@ ALTER TABLE actividades ADD COLUMN IF NOT EXISTS oculta BOOLEAN NOT NULL DEFAULT
 ALTER TABLE actividades ADD COLUMN IF NOT EXISTS enlace TEXT;
 ALTER TABLE actividades ADD COLUMN IF NOT EXISTS manual BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE actividades DROP CONSTRAINT IF EXISTS actividades_tipo_check;
-ALTER TABLE actividades ADD CONSTRAINT actividades_tipo_check CHECK (tipo IN ('reporte_bimestral', 'solicitud', 'evento'));
+ALTER TABLE actividades ADD CONSTRAINT actividades_tipo_check CHECK (tipo IN ('reporte_bimestral', 'solicitud', 'evento', 'tarjeta_control'));
 
 CREATE TABLE IF NOT EXISTS actividad_archivos (
     id            SERIAL PRIMARY KEY,

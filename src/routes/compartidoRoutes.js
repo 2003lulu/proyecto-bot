@@ -7,6 +7,7 @@ const expediente = require('../services/expedienteService');
 const chatbot = require('../services/chatbotService');
 const formatos = require('../services/formatosService');
 const documentosOficiales = require('../services/documentosService');
+const tarjeta = require('../services/tarjetaService');
 const personal = require('../services/personalService');
 const { revisarSeguridad, registrarCambio } = require('../services/credencialesService');
 
@@ -142,6 +143,27 @@ async function paqueteDocumentos(req) {
         oficina: { jefe: config.jefe_oficina }
     };
 }
+
+// Documento 002-06 (Tarjeta de Control) generado con los datos del alumno; lo ven el alumno y la oficina
+router.get('/tarjeta-documento/:entregaId', async (req, res) => {
+    const { rows } = await db.query(
+        `SELECT en.id, en.estudiante_id, en.datos, en.estatus, a.tipo
+         FROM entregas en JOIN actividades a ON a.id = en.actividad_id
+         WHERE en.id = $1 AND a.tipo = 'tarjeta_control'`, [parseInt(req.params.entregaId, 10)]);
+    const entrega = rows[0];
+    if (!entrega || (!esAdministrador(req.usuario) && entrega.estudiante_id !== req.usuario.estudiante_id)) {
+        return res.status(404).json({ success: false, message: 'Tarjeta no encontrada' });
+    }
+    if (esAdministrador(req.usuario) && entrega.estatus === 'entregado') {
+        await db.query(`UPDATE entregas SET estatus = 'en_revision' WHERE id = $1`, [entrega.id]);
+    }
+    const estudiante = await expediente.estudiantePorId(entrega.estudiante_id);
+    const archivo = documentosOficiales.generarTarjeta(await tarjeta.valoresDocumento(estudiante, entrega.datos));
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.setHeader('Content-Disposition',
+        `attachment; filename*=UTF-8''${encodeURIComponent(`TecNM-VI-PO-002-06 Tarjeta de Control - ${estudiante.numero_control}.docx`)}`);
+    res.send(archivo);
+});
 
 router.get('/documentos/:entregaId', async (req, res) => {
     const paquete = await paqueteDocumentos(req);

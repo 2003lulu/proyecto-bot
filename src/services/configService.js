@@ -17,7 +17,10 @@ const PREDETERMINADOS = {
     director_nombre: '',
     director_puesto: 'DIRECTOR',
     firmante_puesto: JEFATURAS[0],
-    jefe_oficina: ''
+    jefe_oficina: '',
+    respaldo_automatico: 'true',
+    respaldo_dia: '28',
+    respaldo_ultimo: ''
 };
 
 async function sembrarPredeterminados() {

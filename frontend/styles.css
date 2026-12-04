@@ -222,11 +222,11 @@ body {
 }
 
 .personal-card:hover {
-    border-color: var(--color-secondary);
+    border-color: var(--color-primary);
 }
 
 .personal-card:hover::after {
-    background: linear-gradient(90deg, transparent, var(--color-secondary), transparent);
+    background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
 }
 
 .acceso-icono {
@@ -247,8 +247,8 @@ body {
 }
 
 .personal-card .acceso-icono {
-    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-    color: var(--color-secondary);
+    background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+    color: var(--color-primary);
 }
 
 .acceso-card:hover .acceso-icono {
@@ -291,7 +291,7 @@ body {
 }
 
 .personal-card .acceso-boton {
-    background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-light));
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
     color: var(--color-white);
     box-shadow: 0 4px 15px rgba(26, 122, 58, 0.3);
 }
@@ -333,15 +333,7 @@ body {
 }
 
 .login-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
-    background-size: 200% 100%;
-    animation: gradientMove 3s ease infinite;
+    display: none;
 }
 
 @keyframes gradientMove {
@@ -350,7 +342,7 @@ body {
 }
 
 .personal-login::before {
-    background: linear-gradient(90deg, var(--color-secondary), var(--color-accent), var(--color-secondary));
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
     background-size: 200% 100%;
     animation: gradientMove 3s ease infinite;
 }
@@ -380,8 +372,8 @@ body {
 }
 
 .personal-icono {
-    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-    color: var(--color-secondary);
+    background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+    color: var(--color-primary);
     box-shadow: 0 4px 20px rgba(26, 122, 58, 0.15);
 }
 
@@ -425,7 +417,7 @@ body {
 }
 
 .personal-login .form-group label i {
-    color: var(--color-secondary);
+    color: var(--color-primary);
 }
 
 .form-group input {
@@ -446,7 +438,7 @@ body {
 }
 
 .personal-login .form-group input:focus {
-    border-color: var(--color-secondary);
+    border-color: var(--color-primary);
     box-shadow: 0 0 0 4px rgba(26, 122, 58, 0.08);
 }
 
@@ -505,7 +497,7 @@ body {
 }
 
 .personal-login .remember-me input[type="checkbox"] {
-    accent-color: var(--color-secondary);
+    accent-color: var(--color-primary);
 }
 
 .forgot-password {
@@ -522,11 +514,11 @@ body {
 }
 
 .personal-login .forgot-password {
-    color: var(--color-secondary);
+    color: var(--color-primary);
 }
 
 .personal-login .forgot-password:hover {
-    color: var(--color-secondary-light);
+    color: var(--color-primary-light);
 }
 
 .btn-login {
@@ -547,18 +539,7 @@ body {
 }
 
 .btn-login::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-    transition: var(--transition);
-}
-
-.btn-login:hover::after {
-    left: 100%;
+    display: none;
 }
 
 .btn-login:hover {
@@ -581,7 +562,7 @@ body {
 }
 
 .personal-btn {
-    background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-light));
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
 }
 
 .login-error {
@@ -622,7 +603,7 @@ body {
 }
 
 .personal-login .btn-volver:hover {
-    color: var(--color-secondary);
+    color: var(--color-primary);
 }
 
 .credenciales-info {
@@ -647,7 +628,7 @@ body {
 }
 
 .personal-credenciales p i {
-    color: var(--color-secondary);
+    color: var(--color-primary);
 }
 
 .credenciales-demo {
@@ -670,7 +651,7 @@ body {
 }
 
 .personal-credenciales .credenciales-demo strong {
-    color: var(--color-secondary);
+    color: var(--color-primary);
 }
 
 .page-header {
@@ -684,7 +665,7 @@ body {
 }
 
 .personal-header {
-    background: linear-gradient(135deg, var(--color-secondary-dark) 0%, var(--color-secondary) 100%);
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
 }
 
 .header-container {
@@ -906,21 +887,14 @@ body {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    background: var(--color-primary);
     border-radius: 50px;
     transition: width 1s ease;
     position: relative;
 }
 
 .progress-fill::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-    animation: shimmer 2s infinite;
+    display: none;
 }
 
 @keyframes shimmer {
@@ -956,15 +930,7 @@ body {
 }
 
 .action-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-    opacity: 0;
-    transition: var(--transition);
+    display: none;
 }
 
 .action-card:hover {
@@ -1004,7 +970,7 @@ body {
 }
 
 .personal-panel {
-    background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+    background: linear-gradient(135deg, #e8eaf6, #e8eaf6);
     border: 1px solid #c8e6c9;
 }
 
@@ -1644,7 +1610,6 @@ body {
     border-radius: var(--radius-md);
     padding: 24px;
     box-shadow: var(--shadow-sm);
-    border-left: 5px solid var(--color-primary);
     transition: var(--transition);
 }
 
@@ -1654,7 +1619,7 @@ body {
 }
 
 .reporte-card.completado {
-    border-left-color: var(--color-secondary);
+    border-left-color: var(--color-primary);
 }
 
 .reporte-card.pendiente {

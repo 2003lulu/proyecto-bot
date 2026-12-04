@@ -216,4 +216,4 @@ async function regresarALiberacion(estudianteId, conexion = db) {
     return true;
 }
 
-module.exports = { regresarALiberacion, periodoActivo, horasDisponibles, sumarMeses, textoPeriodo, conPeriodos, inicioDeReportes, estudiantePorId, bimestresDe, solicitudesDe, estadoLiberacion, recalcularHoras, asignarReporteAdicional, estudiantesConRezago };
+module.exports = { regresarALiberacion, periodoActivo, horasDisponibles, sumarMeses, textoPeriodo, conPeriodos, inicioDeReportes, estudiantePorId, entregablesDe, bimestresDe, solicitudesDe, estadoLiberacion, recalcularHoras, asignarReporteAdicional, estudiantesConRezago };

@@ -6,6 +6,8 @@ const storage = require('../services/storageService');
 const configService = require('../services/configService');
 const expediente = require('../services/expedienteService');
 const formatos = require('../services/formatosService');
+const tarjeta = require('../services/tarjetaService');
+const documentosOficiales = require('../services/documentosService');
 const { notificarOficina } = require('../services/emailService');
 
 const router = express.Router();
@@ -241,12 +243,17 @@ async function solicitudDe(estudiante, actividadId) {
     return solicitudes.find((s) => s.actividad_id === actividadId) || null;
 }
 
+const tarjetaDe = (estudiante, actividadId) =>
+    expediente.entregablesDe(estudiante, 'tarjeta_control').then((lista) => lista.find((t) => t.actividad_id === actividadId) || null);
+
 async function entregableDe(estudiante, actividadId) {
     return (await solicitudDe(estudiante, actividadId))
-        || (await expediente.bimestresDe(estudiante)).find((b) => b.actividad_id === actividadId) || null;
+        || (await expediente.bimestresDe(estudiante)).find((b) => b.actividad_id === actividadId)
+        || (await tarjetaDe(estudiante, actividadId)) || null;
 }
 const esReporte = (actividad) => actividad.tipo === 'reporte_bimestral';
-const rutas = (sufijo) => [`/solicitudes/:id/${sufijo}`, `/reportes/:id/${sufijo}`];
+const esTarjeta = (actividad) => actividad.tipo === 'tarjeta_control';
+const rutas = (sufijo) => [`/solicitudes/:id/${sufijo}`, `/reportes/:id/${sufijo}`, `/tarjeta/:id/${sufijo}`];
 
 const SOLO_PDF_MANUAL = 'Esta solicitud no se llena en línea: sube tus documentos llenados en PDF';
 
@@ -359,6 +366,91 @@ router.post('/solicitudes/:id', async (req, res) => {
     });
 });
 
+// ---------- Tarjeta de Control de Servicio Social (TecNM-VI-PO-002-06) ----------
+// El alumno la llena en línea (casi todo se precarga de su expediente) o, si es manual, sube el PDF.
+router.get('/tarjeta', async (req, res) => {
+    const estudiante = await expediente.estudiantePorId(req.usuario.estudiante_id);
+    const t = (await expediente.entregablesDe(estudiante, 'tarjeta_control'))[0] || null;
+    if (!t) return res.json({ success: true, tarjeta: null });
+    let formulario = null;
+    if (!t.manual) {
+        formulario = await tarjeta.datosFormulario(estudiante);
+        if (t.entrega_id) {
+            const previos = (await db.query('SELECT datos FROM entregas WHERE id = $1', [t.entrega_id])).rows[0];
+            if (previos && previos.datos) {
+                formulario.periodo_ciclo = previos.datos.periodo_ciclo || formulario.periodo_ciclo;
+                formulario.observaciones = previos.datos.observaciones || '';
+                for (const campo of tarjeta.CAMPOS_EDITABLES) {
+                    if (previos.datos[campo] !== undefined && previos.datos[campo] !== '') {
+                        formulario.automaticos[campo] = previos.datos[campo];
+                    }
+                }
+                if (Array.isArray(previos.datos.expediente)) {
+                    for (const k of tarjeta.TODAS_CASILLAS) {
+                        formulario.expediente[k] = previos.datos.expediente.includes(k);
+                    }
+                }
+                if (previos.datos.fechas) formulario.fechas = previos.datos.fechas;
+            }
+        }
+    }
+    res.json({
+        success: true,
+        tarjeta: {
+            actividad_id: t.actividad_id, titulo: t.titulo, descripcion: t.descripcion, manual: t.manual,
+            estatus: t.estatus, entrega_id: t.entrega_id, comentarios: t.comentarios, archivos: t.archivos,
+            llenados: t.llenados, fecha_limite: t.fecha_limite, dias_restantes: t.dias_restantes,
+            editable: estudiante.estado === 'Activo' && !['aprobado', 'en_revision'].includes(t.estatus)
+        },
+        formulario
+    });
+});
+
+router.post('/tarjeta/:id', async (req, res) => {
+    const estudiante = await expediente.estudiantePorId(req.usuario.estudiante_id);
+    if (estudiante.estado !== 'Activo') {
+        return res.status(403).json({ success: false, message: 'Tu servicio social no está activo; no puedes enviar documentos' });
+    }
+    const t = await tarjetaDe(estudiante, parseInt(req.params.id, 10));
+    if (!t) return res.status(404).json({ success: false, message: 'La actividad no existe o no corresponde a tu periodo' });
+    if (t.manual) return res.status(400).json({ success: false, message: 'Esta Tarjeta de Control no se llena en línea: sube tu documento en PDF' });
+    if (['aprobado', 'en_revision'].includes(t.estatus)) {
+        const motivo = t.estatus === 'en_revision' ? 'está en revisión' : 'ya fue aprobada';
+        return res.status(409).json({ success: false, message: `No puedes modificar tu Tarjeta de Control porque ${motivo}` });
+    }
+    const { datos, error } = tarjeta.validar(req.body && req.body.datos);
+    if (error) return res.status(400).json({ success: false, message: error });
+
+    const { rows } = await db.query(
+        `INSERT INTO entregas (actividad_id, estudiante_id, tipo_documento, datos, extemporanea)
+         VALUES ($1, $2, 'TARJETA', $3::jsonb, $4)
+         ON CONFLICT (actividad_id, estudiante_id) DO UPDATE SET
+            datos = EXCLUDED.datos, extemporanea = EXCLUDED.extemporanea, fecha_entrega = now(),
+            estatus = 'entregado', version = entregas.version + 1
+         RETURNING id, version`,
+        [t.actividad_id, estudiante.id, JSON.stringify(datos), t.dias_restantes < 0]
+    );
+    await notificarOficina({
+        asunto: `Nueva entrega: ${t.titulo}`,
+        mensaje: `${estudiante.nombre} (${estudiante.numero_control}) llenó su Tarjeta de Control de Servicio Social y está pendiente de revisión.`,
+        tipo: 'entrega',
+        referenciaId: rows[0].id
+    });
+    res.status(201).json({ success: true, message: 'Tu Tarjeta de Control se generó y se envió a revisión', entrega_id: rows[0].id, version: rows[0].version });
+});
+
+// Descarga el documento 002-06 generado con los datos del alumno
+router.get('/tarjeta/:id/documento', async (req, res) => {
+    const estudiante = await expediente.estudiantePorId(req.usuario.estudiante_id);
+    const t = await tarjetaDe(estudiante, parseInt(req.params.id, 10));
+    if (!t || t.manual) return res.status(404).json({ success: false, message: 'Tarjeta no disponible' });
+    const entrega = t.entrega_id ? (await db.query('SELECT datos FROM entregas WHERE id = $1', [t.entrega_id])).rows[0] : null;
+    const archivo = documentosOficiales.generarTarjeta(await tarjeta.valoresDocumento(estudiante, entrega && entrega.datos));
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(`TecNM-VI-PO-002-06 Tarjeta de Control - ${estudiante.numero_control}.docx`)}`);
+    res.send(archivo);
+});
+
 async function guardarPdfs(archivos) {
     const guardados = [];
     for (const archivo of archivos) {
@@ -440,6 +532,8 @@ router.post(rutas('llenados'), recibirArchivos, async (req, res) => {
         success: true,
         message: esReporte(solicitud)
             ? 'Tu reporte se envió a revisión. Te avisaremos cuando la oficina lo revise.'
+            : esTarjeta(solicitud)
+            ? 'Tu Tarjeta de Control se envió a revisión. Te avisaremos cuando la oficina la revise.'
             : 'Tus documentos se enviaron a revisión. Te avisaremos cuando puedas recolectar firma y sello.',
         entrega_id: rows[0].id,
         version: rows[0].version

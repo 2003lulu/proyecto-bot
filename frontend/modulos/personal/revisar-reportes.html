@@ -74,7 +74,7 @@
         }
         .module-header h2 { font-size: 24px; font-weight: 700; }
         .btn-volver-modulo {
-            background: #2e7d32; color: white; padding: 10px 20px;
+            background: #1a237e; color: white; padding: 10px 20px;
             border-radius: 10px; text-decoration: none;
             display: inline-flex; align-items: center; gap: 8px;
             transition: all 0.3s;
@@ -95,7 +95,7 @@
             font-family: 'Inter', sans-serif;
         }
         .filtros select:focus, .filtros input:focus {
-            border-color: #2e7d32;
+            border-color: #1a237e;
             outline: none;
         }
         .tabla-reportes {
@@ -130,7 +130,7 @@
         }
         .badge-estado.pendiente { background: #fff3e0; color: #e65100; }
         .badge-estado.revision { background: #e3f2fd; color: #0d47a1; }
-        .badge-estado.aprobado { background: #e8f5e9; color: #2e7d32; }
+        .badge-estado.aprobado { background: #e8f5e9; color: #1a237e; }
         .btn-revision {
             padding: 4px 12px;
             border: none;
@@ -143,7 +143,7 @@
         }
         .btn-revision.primary { background: #1a237e; color: white; }
         .btn-revision.primary:hover { background: #0d47a1; }
-        .btn-revision.success { background: #2e7d32; color: white; }
+        .btn-revision.success { background: #1a237e; color: white; }
         .btn-revision.success:hover { background: #1b5e20; }
         .btn-revision.danger { background: #c62828; color: white; }
         .btn-revision.danger:hover { background: #b71c1c; }
@@ -170,7 +170,7 @@
         }
         .stats-revision .stat-item.pendiente .num { color: #e65100; }
         .stats-revision .stat-item.revision .num { color: #0d47a1; }
-        .stats-revision .stat-item.aprobado .num { color: #2e7d32; }
+        .stats-revision .stat-item.aprobado .num { color: #1a237e; }
     </style>
 </head>
 <body>
@@ -214,6 +214,7 @@
                     <option value="4">4to Bimestre</option>
                     <option value="adicional">Reportes adicionales</option>
                     <option value="solicitud">Solicitudes</option>
+                    <option value="tarjeta">Tarjetas de control</option>
                 </select>
                 <select id="filtro-estado" aria-label="Filtrar por estado">
                     <option value="">Todos los estados</option>
@@ -294,7 +295,7 @@
                     <td>${SS.esc(e.actividad)}${e.manual ? ' <small>(manual)</small>' : ''}${e.version > 1 ? ` <small>(v${e.version})</small>` : ''}</td>
                     <td>${SS.fechaCorta(e.fecha_entrega)}${e.extemporanea ? ' <span class="ss-etiqueta vencido">Extemporáneo</span>' : ''}</td>
                     <td>${e.horas_reportadas ?? '—'}</td>
-                    <td><span class="ss-etiqueta ${estatus.clase}">${estatus.texto}</span>${e.entrega_fisica && e.tipo !== 'reporte_bimestral' ? `<br><small style="color: #2e7d32;">✔ Entregó en físico y subió sus documentos sellados (${SS.fechaCorta(e.entrega_fisica)})</small>` : ''}</td>
+                    <td><span class="ss-etiqueta ${estatus.clase}">${estatus.texto}</span>${e.entrega_fisica && e.tipo !== 'reporte_bimestral' ? `<br><small style="color: #1a237e;">✔ Entregó en físico y subió sus documentos sellados (${SS.fechaCorta(e.entrega_fisica)})</small>` : ''}</td>
                     <td style="white-space: nowrap;">
                         <button class="btn-revision primary" data-accion="ver" data-id="${e.id}" title="${e.tipo === 'solicitud' ? (e.firmados ? 'Ver documentos generados y los PDF firmados' : 'Ver documentos generados') : 'Ver documento'}" aria-label="Ver documento">Ver</button>
 
@@ -328,9 +329,27 @@
         function abrirRevision(entrega, resultado) {
             const aprobar = resultado === 'aprobado';
             const esSolicitud = entrega.tipo === 'solicitud';
+            const esTarjeta = entrega.tipo === 'tarjeta_control';
             const conFirmas = esSolicitud;
             const firmados = entrega.estatus === 'firmas_entregadas';
             revision = { id: entrega.id, resultado, firmados: firmados && aprobar };
+            if (esTarjeta) {
+                document.getElementById('modal-titulo').textContent = aprobar ? 'Aprobar Tarjeta de Control' : 'Devolver con observaciones';
+                document.getElementById('modal-detalle').textContent = `${entrega.nombre} · ${entrega.actividad}`
+                    + (aprobar ? '. Se le avisará que su Constancia de Terminación está en proceso.' : '. El estudiante deberá corregirla y enviarla de nuevo.');
+                document.getElementById('caja-fisica').hidden = true;
+                document.getElementById('entrega-fisica').checked = false;
+                document.getElementById('entrega-fisica').required = false;
+                document.getElementById('etiqueta-comentarios').textContent = aprobar ? 'Comentarios (opcional)' : 'Observaciones para el estudiante';
+                document.getElementById('comentarios').required = !aprobar;
+                document.getElementById('comentarios').value = '';
+                const c = document.getElementById('btn-confirmar');
+                c.textContent = aprobar ? 'Aprobar' : 'Devolver';
+                c.className = 'ss-boton ' + (aprobar ? 'verde' : 'naranja');
+                modal.hidden = false;
+                document.getElementById('comentarios').focus();
+                return;
+            }
             document.getElementById('modal-titulo').textContent = aprobar
                 ? (firmados ? (esSolicitud ? 'Aprobar solicitud' : 'Aprobar reporte') : esSolicitud ? 'Aprobar documentos' : 'Aprobar reporte')
                 : (firmados ? 'Devolver documentos firmados' : 'Devolver con observaciones');
@@ -402,7 +421,20 @@
             if (!boton) return;
             const entrega = entregas.find((e) => e.id === Number(boton.dataset.id));
             if (boton.dataset.accion === 'ver') {
-                if (['solicitud', 'reporte_bimestral'].includes(entrega.tipo)) {
+                if (entrega.tipo === 'tarjeta_control') {
+                    await SS.conBoton(boton, async () => {
+                        const url = (entrega.llenados && entrega.llenados.length) ? `/llenados/${entrega.id}/0` : `/tarjeta-documento/${entrega.id}`;
+                        const blob = await SS.api(url, { blob: true });
+                        if ((entrega.llenados && entrega.llenados.length)) {
+                            abrirVisor(`${entrega.nombre} · ${entrega.actividad}`, URL.createObjectURL(blob));
+                        } else {
+                            const a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob); a.download = 'Tarjeta de Control.docx';
+                            document.body.appendChild(a); a.click(); a.remove();
+                            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                        }
+                    });
+                } else if (['solicitud', 'reporte_bimestral'].includes(entrega.tipo)) {
                     abrirVisor(`${entrega.nombre} · ${entrega.actividad}`, `/documentos.html?entrega=${entrega.id}&incrustado=1`, { conBarra: false });
                 } else if (/\.docx?$/i.test(entrega.archivo_nombre || '')) {
                     await descargarReporte(entrega);

@@ -188,6 +188,13 @@ function generarConstancia(valoresConstancia) {
     return documento.getZip().generate({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 
+function generarTarjeta(valoresTarjeta) {
+    const zip = new PizZip(fs.readFileSync(path.join(CARPETA, 'tarjeta_control.docx')));
+    const documento = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => '' });
+    documento.render(valoresTarjeta);
+    return documento.getZip().generate({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 function generar(clave, paquete) {
     const zip = new PizZip(fs.readFileSync(path.join(CARPETA, `${clave}.docx`)));
     const documento = new Docxtemplater(zip, {
@@ -209,4 +216,4 @@ function generar(clave, paquete) {
 const nombreArchivo = (clave, numeroControl) =>
     `${formatos.DOCUMENTOS[clave].codigo} ${formatos.DOCUMENTOS[clave].nombre} - ${numeroControl}.docx`;
 
-module.exports = { generar, nombreArchivo, generarConstancia, fechaLarga };
+module.exports = { generar, nombreArchivo, generarConstancia, generarTarjeta, fechaLarga };

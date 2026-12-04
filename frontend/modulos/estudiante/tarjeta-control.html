@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta de Control - Estudiante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        .module-container { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .module-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .module-header h2 { font-size: 24px; font-weight: 700; }
+        .btn-volver-modulo { background: #1a237e; color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-volver-modulo:hover { background: #0d47a1; }
+        .tarjeta-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .tarjeta-card h3 { margin-bottom: 6px; }
+        .datos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; margin: 16px 0; }
+        .datos-grid .ss-campo { margin: 0; }
+        .ss-campo { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+        .ss-campo label { font-weight: 600; font-size: 14px; }
+        .opciones-ciclo { display: flex; gap: 20px; flex-wrap: wrap; }
+        .opciones-ciclo label { font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+        input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px; box-sizing: border-box; }
+        input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus { outline: none; border-color: #1a237e; }
+        .nota-datos { font-size: 13px; color: #555; margin: 4px 0 2px; }
+        .expediente-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; margin: 10px 0 4px; }
+        .expediente-grid label { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; cursor: pointer; }
+        .expediente-grid input[type="checkbox"] { width: 18px; height: 18px; accent-color: #1a237e; cursor: pointer; }
+        .grupo-casillas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0; font-size: 14px; }
+        .grupo-casillas .cuadritos { display: flex; gap: 8px; }
+        .grupo-casillas input[type="checkbox"] { width: 18px; height: 18px; accent-color: #1a237e; cursor: pointer; }
+        .fechas-exp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; margin: 10px 0 2px; }
+        .fechas-exp label { font-weight: 600; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+        .aviso-caja { padding: 14px 16px; border-radius: 12px; margin: 14px 0; font-size: 14px; }
+        .aviso-caja.revision { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+        .aviso-caja.aprobada { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .aviso-caja.corregir { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+        .aviso-caja.pendiente { background: #fff8e1; color: #5d4037; border: 1px solid #ffe082; }
+        .lista-archivos { list-style: none; padding: 0; margin: 8px 0; }
+        .lista-archivos li { font-size: 14px; padding: 4px 0; }
+    </style>
+</head>
+<body>
+    <header id="encabezado" class="page-header" style="padding: 12px 32px;"></header>
+    <main class="main-content">
+        <div class="module-container">
+            <div class="module-header">
+                <h2>Tarjeta de Control</h2>
+                <a href="../../estudiante.html" class="btn-volver-modulo"><i class="fas fa-arrow-left"></i> Atrás</a>
+            </div>
+            <div class="tarjeta-card" id="contenido">
+                <p>Cargando…</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const sesion = SS.iniciarPagina('estudiante');
+        const contenido = document.getElementById('contenido');
+        const ETIQUETAS = { nombre: 'Nombre', edad: 'Edad', sexo: 'Sexo', domicilio: 'Domicilio', telefono: 'Teléfono',
+            carrera: 'Carrera', semestre: 'Semestre', numero_control: 'No. de control', creditos: 'Créditos aprobados (%)',
+            inicio: 'Inicio', terminacion: 'Terminación', programa: 'Programa', dependencia: 'Dependencia', horas: 'Horas acreditadas' };
+
+        async function cargar() {
+            const { tarjeta: t, formulario: f } = await SS.api('/estudiante/tarjeta');
+            if (!t) {
+                contenido.innerHTML = '<h3>Tarjeta de Control de Servicio Social</h3>'
+                    + '<p style="color:#555;margin-top:8px;">Aún no tienes asignada tu Tarjeta de Control. La oficina te la asignará cuando completes tus horas y tu último reporte esté aprobado.</p>';
+                return;
+            }
+            if (t.manual) return mostrarManual(t);
+            mostrarEnLinea(t, f);
+        }
+
+        function estadoCaja(t) {
+            if (t.estatus === 'aprobado') return '<div class="aviso-caja aprobada"><strong>✔ Tu Tarjeta de Control fue aprobada.</strong> Mantente pendiente: tu Constancia de Terminación está en proceso.</div>';
+            if (t.estatus === 'en_revision' || t.estatus === 'entregado') return '<div class="aviso-caja revision"><strong>Tu Tarjeta de Control está en revisión.</strong> Te avisaremos cuando la oficina la revise.</div>';
+            if (t.estatus === 'con_observaciones') return `<div class="aviso-caja corregir"><strong>Tu Tarjeta de Control requiere correcciones.</strong><br>Observaciones: ${SS.esc(t.comentarios || '')}</div>`;
+            return '';
+        }
+
+        const MULTILINEA = ['domicilio', 'programa'];
+        function campoDato(k, valor, bloqueado) {
+            const v = SS.esc(valor || '');
+            const dis = bloqueado ? 'disabled' : '';
+            let control;
+            if (k === 'sexo') {
+                control = `<select data-campo="sexo" ${dis}>`
+                    + `<option value="Mujer" ${valor === 'Mujer' ? 'selected' : ''}>Mujer</option>`
+                    + `<option value="Hombre" ${valor === 'Hombre' ? 'selected' : ''}>Hombre</option></select>`;
+            } else if (MULTILINEA.includes(k)) {
+                control = `<textarea data-campo="${k}" rows="2" maxlength="200" ${dis}>${v}</textarea>`;
+            } else {
+                control = `<input type="text" data-campo="${k}" value="${v}" maxlength="200" ${dis}>`;
+            }
+            return `<div class="ss-campo"><label>${ETIQUETAS[k]}</label>${control}</div>`;
+        }
+
+        function casillasExpediente(f, bloqueado) {
+            const items = f.expediente_items || [];
+            const marcado = f.expediente || {};
+            return items.map((it) =>
+                `<label><input type="checkbox" data-expediente="${it.key}" ${marcado[it.key] ? 'checked' : ''} ${bloqueado ? 'disabled' : ''}> ${SS.esc(it.label)}</label>`
+            ).join('');
+        }
+
+        function gruposExpediente(f, bloqueado) {
+            const grupos = f.expediente_grupos || [];
+            const marcado = f.expediente || {};
+            if (!grupos.length) return '';
+            const filas = grupos.map((g) => {
+                const casillas = g.items.map((it) =>
+                    `<label title="${SS.esc(g.grupo)}"><input type="checkbox" data-expediente="${it.key}" ${marcado[it.key] ? 'checked' : ''} ${bloqueado ? 'disabled' : ''}></label>`
+                ).join('');
+                return `<div class="grupo-casillas"><span>${SS.esc(g.grupo)} (recuadros):</span><span class="cuadritos">${casillas}</span></div>`;
+            }).join('');
+            return `<div style="margin-top:8px;">${filas}</div>`;
+        }
+
+        function fechasExpediente(f, bloqueado) {
+            const items = f.fechas_items || [];
+            const valores = f.fechas || {};
+            if (!items.length) return '';
+            const campos = items.map((it) =>
+                `<label>${SS.esc(it.label)}<input type="date" data-fecha="${it.key}" value="${SS.esc(valores[it.key] || '')}" ${bloqueado ? 'disabled' : ''}></label>`
+            ).join('');
+            return `<div class="fechas-exp">${campos}</div>`;
+        }
+
+        function mostrarEnLinea(t, f) {
+            const bloqueado = !t.editable;
+            const filas = Object.keys(ETIQUETAS).map((k) => campoDato(k, f.automaticos[k], bloqueado)).join('');
+            contenido.innerHTML = `
+                <h3>Tarjeta de Control de Servicio Social</h3>
+                <p style="color:#555;">Tus datos se llenan solos con tu expediente. Revísalos y <strong>corrige lo que haga falta</strong> antes de enviar. Los periodos y las horas de la tabla se toman de tus reportes.</p>
+                ${estadoCaja(t)}
+                <p class="nota-datos">Datos de la tarjeta (puedes editarlos):</p>
+                <div class="datos-grid">${filas}</div>
+                <div class="ss-campo">
+                    <label>Periodo del ciclo escolar</label>
+                    <div class="opciones-ciclo">
+                        <label><input type="radio" name="ciclo" value="enero_junio" ${f.periodo_ciclo === 'enero_junio' ? 'checked' : ''} ${bloqueado ? 'disabled' : ''}> Enero - Junio</label>
+                        <label><input type="radio" name="ciclo" value="julio_diciembre" ${f.periodo_ciclo === 'julio_diciembre' ? 'checked' : ''} ${bloqueado ? 'disabled' : ''}> Julio - Diciembre</label>
+                    </div>
+                </div>
+                <div class="ss-campo">
+                    <label>Control de expediente (marca los documentos que ya tienes)</label>
+                    <div class="expediente-grid">${casillasExpediente(f, bloqueado)}</div>
+                    ${gruposExpediente(f, bloqueado)}
+                    ${fechasExpediente(f, bloqueado)}
+                </div>
+                <div class="ss-campo">
+                    <label for="observaciones">Observaciones (opcional)</label>
+                    <textarea id="observaciones" rows="2" maxlength="300" ${bloqueado ? 'disabled' : ''}>${SS.esc(f.observaciones || '')}</textarea>
+                </div>
+                <div class="acciones">
+                    <button type="button" class="ss-boton" id="ver-doc">Ver documento</button>
+                    ${bloqueado ? '' : `<button type="button" class="ss-boton naranja" id="enviar">${t.entrega_id ? 'Volver a generar y enviar' : 'Generar y enviar a revisión'}</button>`}
+                </div>`;
+            document.getElementById('ver-doc').addEventListener('click', () => descargar(t.actividad_id));
+            if (!bloqueado) document.getElementById('enviar').addEventListener('click', (e) => enviar(e.target, t.actividad_id));
+        }
+
+        async function descargar(id) {
+            const blob = await SS.api(`/estudiante/tarjeta/${id}/documento`, { blob: true });
+            if (!blob) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Tarjeta de Control.docx`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        async function enviar(boton, id) {
+            const ciclo = document.querySelector('input[name="ciclo"]:checked');
+            if (!ciclo) return SS.aviso('Elige el periodo del ciclo escolar', 'error');
+            const nombre = contenido.querySelector('[data-campo="nombre"]');
+            if (nombre && !nombre.value.trim()) return SS.aviso('El nombre no puede quedar vacío', 'error');
+            if (!SS.confirmarEnvio('¿Estás segura de generar y enviar tu Tarjeta de Control a revisión?')) return;
+            const datos = { periodo_ciclo: ciclo.value, observaciones: document.getElementById('observaciones').value };
+            contenido.querySelectorAll('[data-campo]').forEach((el) => { datos[el.dataset.campo] = el.value.trim(); });
+            datos.expediente = [...contenido.querySelectorAll('[data-expediente]:checked')].map((el) => el.dataset.expediente);
+            datos.fechas = {};
+            contenido.querySelectorAll('[data-fecha]').forEach((el) => { if (el.value.trim()) datos.fechas[el.dataset.fecha] = el.value.trim(); });
+            const r = await SS.conBoton(boton, () => SS.api(`/estudiante/tarjeta/${id}`, { method: 'POST', body: { datos } }));
+            if (r) { SS.aviso(r.message); cargar(); }
+        }
+
+        function mostrarManual(t) {
+            const formato = (t.archivos || []).map((a) => `<li><a href="#" data-archivo="${a.id}">${SS.esc(a.nombre)}</a></li>`).join('') || '<li style="color:#555;">La oficina aún no subió el formato.</li>';
+            const subidos = (t.llenados || []).map((n) => `<li>${SS.esc(n)}</li>`).join('');
+            const bloqueado = !t.editable;
+            contenido.innerHTML = `
+                <h3>Tarjeta de Control de Servicio Social</h3>
+                <p style="color:#555;">Descarga el formato, llénalo y súbelo en PDF (solo PDF) para su revisión.</p>
+                ${estadoCaja(t)}
+                <p><strong>Formato para descargar:</strong></p>
+                <ul class="lista-archivos">${formato}</ul>
+                ${subidos ? `<p><strong>Lo que subiste:</strong></p><ul class="lista-archivos">${subidos}</ul>` : ''}
+                ${bloqueado ? '' : `
+                <div class="ss-campo">
+                    <label for="pdfs">Sube tu Tarjeta de Control llenada (PDF)</label>
+                    <input type="file" id="pdfs" accept=".pdf,application/pdf" multiple>
+                </div>
+                <div class="acciones"><button type="button" class="ss-boton naranja" id="subir">Subir y enviar a revisión</button></div>`}`;
+            contenido.querySelectorAll('[data-archivo]').forEach((el) => el.addEventListener('click', (e) => {
+                e.preventDefault();
+                SS.abrirArchivo && SS.abrirArchivo(null, `/actividades/${t.actividad_id}/archivos/${el.dataset.archivo}`);
+            }));
+            if (!bloqueado) document.getElementById('subir').addEventListener('click', (e) => subir(e.target, t.actividad_id));
+        }
+
+        async function subir(boton, id) {
+            const input = document.getElementById('pdfs');
+            const archivos = [...(input.files || [])];
+            if (!archivos.length) return SS.aviso('Selecciona tu Tarjeta de Control en PDF', 'error');
+            if (archivos.some((a) => !/\.pdf$/i.test(a.name))) return SS.aviso('Solo se acepta PDF', 'error');
+            if (!SS.confirmarEnvio('¿Estás segura de enviar tu Tarjeta de Control a revisión?')) return;
+            const envio = new FormData();
+            archivos.forEach((a) => envio.append('archivos', a));
+            const r = await SS.conBoton(boton, () => SS.api(`/estudiante/tarjeta/${id}/llenados`, { method: 'POST', body: envio }));
+            if (r) { SS.aviso(r.message); cargar(); }
+        }
+
+        if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
+    </script>
+    <script src="/script.js"></script>
+</body>
+</html>

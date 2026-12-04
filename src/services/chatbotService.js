@@ -503,6 +503,22 @@ async function porRevisar() {
     return rows;
 }
 
+// Estudiantes que ya pueden recibir su Tarjeta de Control (completaron horas, reportes aprobados, sin tarjeta)
+async function tarjetaElegibles() {
+    const { rows } = await db.query(
+        `SELECT e.nombre FROM estudiantes e
+         WHERE e.estado = 'Activo' AND e.horas_acumuladas >= e.horas_requeridas
+           AND EXISTS (SELECT 1 FROM actividades a WHERE a.periodo_id = e.periodo_id AND a.tipo = 'reporte_bimestral' AND (a.estudiante_id IS NULL OR a.estudiante_id = e.id))
+           AND NOT EXISTS (
+               SELECT 1 FROM actividades a
+               LEFT JOIN entregas en ON en.actividad_id = a.id AND en.estudiante_id = e.id
+               WHERE a.periodo_id = e.periodo_id AND a.tipo = 'reporte_bimestral' AND (a.estudiante_id IS NULL OR a.estudiante_id = e.id)
+                 AND (en.id IS NULL OR en.estatus <> 'aprobado'))
+           AND NOT EXISTS (SELECT 1 FROM actividades a WHERE a.tipo = 'tarjeta_control' AND a.periodo_id = e.periodo_id AND a.estudiante_id = e.id AND NOT a.oculta)
+         ORDER BY e.nombre LIMIT 5`);
+    return rows.map((r) => r.nombre);
+}
+
 async function inicio(usuario) {
     const palabras = String(usuario.nombre || '').split(' ').filter(Boolean);
     const nombre = esc(palabras.find((palabra) => !palabra.endsWith('.')) || palabras[0] || '');
@@ -523,7 +539,7 @@ async function inicio(usuario) {
 
         const listaNuevas = listaSinLeer(sinLeer);
         const listaRecordatorios = recordatorios.length
-            ? `<strong>⏰ Recordatorios:</strong><br>${recordatorios.map((r) => `• ${esc(textoRecordatorio(r))}<br>`).join('')}<br>`
+            ? `<strong>Recordatorios:</strong><br>${recordatorios.map((r) => `• ${esc(textoRecordatorio(r))}<br>`).join('')}<br>`
             : '';
         html = `<strong>¡Hola, ${nombre}!</strong><br><br>
             ${listaNuevas}${listaRecordatorios}
@@ -550,15 +566,17 @@ async function inicio(usuario) {
         const sinLeer = usuario.administrador_id ? await sinLeerPersonal(usuario.administrador_id) : [];
         const pendientes = await porRevisar();
         const QUE = { firmas_entregadas: 'subió sus documentos firmados', en_revision: 'en revisión', entregado: 'nueva entrega' };
+        const elegiblesTarjeta = await tarjetaElegibles();
         const recordatorios = [
             ...pendientes.map((p) => `Falta revisar "${p.titulo}" de ${p.nombre} (${QUE[p.estatus] || 'pendiente'}).`),
+            ...elegiblesTarjeta.map((n) => `${n} ya puede recibir su Tarjeta de Control: agrégala en "Actividades".`),
             ...(rows[0].consultas ? [`Hay ${rows[0].consultas} consulta(s) de estudiantes sin responder.`] : [])
         ];
 
         const listaNuevas = listaSinLeer(sinLeer);
         const faltan = rows[0].pendientes - pendientes.length;
         const listaPendientes = recordatorios.length
-            ? `<strong>⏰ Te falta por revisar:</strong><br>${recordatorios.map((r) => `• ${esc(r)}<br>`).join('')}
+            ? `<strong>Te falta por revisar:</strong><br>${recordatorios.map((r) => `• ${esc(r)}<br>`).join('')}
                ${faltan > 0 ? `• …y ${faltan} entrega(s) más.<br>` : ''}
                Revísalas en <strong>"Revisar Reportes"</strong>.<br><br>`
             : '';

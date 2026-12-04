@@ -19,7 +19,7 @@
         }
         .module-header h2 { font-size: 24px; font-weight: 700; }
         .btn-volver-modulo {
-            background: #2e7d32; color: white; padding: 10px 20px;
+            background: #1a237e; color: white; padding: 10px 20px;
             border-radius: 10px; text-decoration: none;
             display: inline-flex; align-items: center; gap: 8px;
             transition: all 0.3s;
@@ -69,7 +69,7 @@
         }
         .config-card .form-group input:focus,
         .config-card .form-group select:focus {
-            border-color: #2e7d32;
+            border-color: #1a237e;
             outline: none;
         }
         .config-card .form-group .help-text {
@@ -89,7 +89,7 @@
             gap: 8px;
         }
         .btn-config.primary {
-            background: #2e7d32;
+            background: #1a237e;
             color: white;
         }
         .btn-config.primary:hover {
@@ -134,7 +134,7 @@
             flex-shrink: 0;
         }
         .toggle-switch input[type="checkbox"]:checked {
-            background: #2e7d32;
+            background: #1a237e;
         }
         .toggle-switch input[type="checkbox"]::before {
             content: '';
@@ -270,6 +270,29 @@
                     <button class="btn-config primary">Guardar Cambios</button>
                 </form>
 
+                <form class="config-card" id="form-respaldo" style="grid-column: 1 / -1;">
+                    <h3>Copia de Seguridad</h3>
+                    <p style="font-size: 14px; color: #555; margin-bottom: 12px;">
+                        Guarda la base de datos PostgreSQL, el almacenamiento de reportes, la configuración de envío de correos
+                        y la de las tareas programadas. Por seguridad no incluye contraseñas ni llaves (SMTP, base de datos),
+                        que se vuelven a configurar al restaurar.
+                    </p>
+                    <label class="ss-campo" style="flex-direction: row; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="respaldo-automatico" style="width: auto;">
+                        <span>Crear una copia de seguridad automática cada mes</span>
+                    </label>
+                    <div class="ss-campo" style="flex-direction: row; align-items: center; gap: 10px; margin-top: 8px;">
+                        <label for="respaldo-dia" style="margin: 0;">El día del mes:</label>
+                        <select id="respaldo-dia" style="width: auto;"></select>
+                    </div>
+                    <p id="respaldo-ultimo" style="font-size: 13px; color: #555; margin: 8px 0;"></p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        <button type="submit" class="btn-config primary">Guardar</button>
+                        <button type="button" class="btn-config blue" id="btn-respaldo-ahora">Crear copia ahora</button>
+                        <a class="btn-config" id="btn-respaldo-descargar" href="#" style="text-decoration: none;">Descargar copia (.json)</a>
+                    </div>
+                </form>
+
                 <div class="config-card" style="grid-column: 1 / -1;">
                     <h3>Actividades, Solicitudes y Reportes</h3>
                     <p style="font-size: 14px; color: #555; margin-bottom: 12px;">
@@ -325,6 +348,17 @@
             campo('firmante-puesto').value = c.firmante_puesto;
             campo('jefe-oficina').value = c.jefe_oficina || '';
 
+            campo('respaldo-automatico').checked = c.respaldo_automatico === 'true';
+            const maximo = (datos.respaldo && datos.respaldo.dia_maximo) || 28;
+            const selDia = campo('respaldo-dia');
+            if (selDia.options.length === 0) {
+                for (let d = 1; d <= maximo; d++) selDia.add(new Option(d, d));
+            }
+            selDia.value = c.respaldo_dia || '28';
+            campo('respaldo-ultimo').textContent = c.respaldo_ultimo
+                ? `Última copia de seguridad: ${new Date(c.respaldo_ultimo).toLocaleString('es-MX')}`
+                : 'Aún no se ha creado ninguna copia de seguridad.';
+
             campo('estado-servicios').innerHTML =
                 `Correo: <strong>${datos.servicios.correo ? 'SMTP configurado' : 'sin configurar (solo se registran)'}</strong><br>
                  Documentos: <strong>${datos.servicios.cloudinary ? 'Cloudinary' : 'carpeta local del servidor'}</strong>`;
@@ -352,6 +386,30 @@
                 jefe_oficina: campo('jefe-oficina').value
             }
         }));
+
+        alEnviar('form-respaldo', () => SS.api('/admin/configuracion', {
+            method: 'PUT',
+            body: { respaldo_automatico: campo('respaldo-automatico').checked, respaldo_dia: campo('respaldo-dia').value }
+        }));
+
+        campo('btn-respaldo-ahora').addEventListener('click', async (evento) => {
+            if (!SS.confirmarEnvio('¿Crear una copia de seguridad ahora?', 'Se guardará una copia de la base de datos y los documentos en el servidor.')) return;
+            const resultado = await SS.conBoton(evento.target, () => SS.api('/admin/respaldo', { method: 'POST' }));
+            if (resultado) { SS.aviso(resultado.message); cargar(); }
+        });
+
+        campo('btn-respaldo-descargar').addEventListener('click', async (evento) => {
+            evento.preventDefault();
+            const archivo = await SS.conBoton(evento.target, () => SS.api('/admin/respaldo/descargar', { blob: true }));
+            if (!archivo) return;
+            const enlace = document.createElement('a');
+            enlace.href = URL.createObjectURL(archivo);
+            enlace.download = `respaldo-servicio-social-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+            setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+        });
 
         if (sesion) cargar().catch((error) => SS.aviso(error.message, 'error'));
     </script>

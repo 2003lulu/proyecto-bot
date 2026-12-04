@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const configService = require('./configService');
+const respaldos = require('./respaldos');
 const { notificarAutomatica } = require('./emailService');
 
 const CADA_SEIS_HORAS = 6 * 60 * 60 * 1000;
@@ -70,7 +71,9 @@ async function recordarConstancias() {
 function programar() {
     const ejecutar = () => Promise.all([enviarRecordatorios(), recordarConstancias()])
         .then(([total, constancias]) => (total + constancias) && console.log(`⏰ Recordatorios generados: ${total + constancias}`))
-        .catch((error) => console.error('❌ Error en recordatorios:', error.message));
+        .catch((error) => console.error('❌ Error en recordatorios:', error.message))
+        .then(() => respaldos.respaldoAutomaticoSiToca())
+        .catch((error) => console.error('❌ Error en la copia de seguridad automática:', error.message));
 
     ejecutar();
     setInterval(ejecutar, CADA_SEIS_HORAS).unref();

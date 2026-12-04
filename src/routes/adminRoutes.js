@@ -10,6 +10,7 @@ const { recibirArchivo, validarApoyo } = require('../middlewares/upload');
 const { notificar, notificarAutomatica, nuevoLote, correoConfigurado } = require('../services/emailService');
 const { enviarPasswordTemporal, respuestaEnvio, guardarTemporal, descifrar } = require('../services/credencialesService');
 const recordatorios = require('../services/recordatorios');
+const respaldos = require('../services/respaldos');
 
 const router = express.Router();
 
@@ -305,6 +306,8 @@ router.get('/entregas', async (req, res) => {
     const params = [];
     if (req.query.bimestre === 'solicitud') {
         condiciones.push("a.tipo = 'solicitud'");
+    } else if (req.query.bimestre === 'tarjeta') {
+        condiciones.push("a.tipo = 'tarjeta_control'");
     } else if (req.query.bimestre === 'adicional') {
         condiciones.push('a.estudiante_id IS NOT NULL');
     } else if (req.query.bimestre) {
@@ -377,6 +380,7 @@ router.post('/entregas/:id/revision', async (req, res) => {
     }
 
     const esSolicitud = datos.tipo === 'solicitud';
+    const esTarjeta = datos.tipo === 'tarjeta_control';
     const aprobado = resultado === 'aprobado';
     const confirmaFisica = aprobado && firmados;
     if (confirmaFisica && req.body.entrega_fisica !== true) {
@@ -399,13 +403,20 @@ router.post('/entregas/:id/revision', async (req, res) => {
         await expediente.recalcularHoras(tx, datos.estudiante_id);
     });
 
-    const nombreEntrega = esReporte ? 'Reporte' : 'Documentos';
+    const nombreEntrega = esReporte ? 'Reporte' : esTarjeta ? 'Tarjeta de Control' : 'Documentos';
     const extra = comentarios ? `\n\nComentarios: ${comentarios}` : '';
-    let asunto = `${nombreEntrega} ${aprobado ? (esReporte ? 'aprobado' : 'aprobados') : 'con observaciones'}: ${datos.titulo}`;
+    let asunto = `${nombreEntrega} ${aprobado ? (esReporte ? 'aprobado' : esTarjeta ? 'aprobada' : 'aprobados') : 'con observaciones'}: ${datos.titulo}`;
     let mensajeAlumno = aprobado
         ? `Hola, ${datos.nombre}.\n\nTu entrega "${datos.titulo}" fue aprobada.${extra}`
         : `Hola, ${datos.nombre}.\n\nTu entrega "${datos.titulo}" requiere correcciones.\n\nObservaciones: ${comentarios}\n\nCorrígela y envíala de nuevo en el sistema.`;
-    if (nuevo === 'pendiente_firmas' && aprobado && (datos.manual || esReporte)) {
+    if (esTarjeta && aprobado) {
+        asunto = `Tarjeta de Control aprobada: ${datos.titulo}`;
+        mensajeAlumno = `Hola, ${datos.nombre}.\n\nLa oficina revisó y aprobó tu Tarjeta de Control de Servicio Social.${extra}\n\n`
+            + 'Mantente pendiente: tu Constancia de Terminación está en proceso. Te avisaremos cuándo puedes pasar por ella.';
+    } else if (esTarjeta) {
+        asunto = `Tarjeta de Control con observaciones: ${datos.titulo}`;
+        mensajeAlumno = `Hola, ${datos.nombre}.\n\nTu Tarjeta de Control de Servicio Social requiere correcciones.\n\nObservaciones: ${comentarios}\n\nCorrígela y envíala de nuevo en el sistema.`;
+    } else if (nuevo === 'pendiente_firmas' && aprobado && (datos.manual || esReporte)) {
         asunto = `Ya puedes recolectar firma y sello: ${datos.titulo}`;
         mensajeAlumno = `Hola, ${datos.nombre}.\n\nLa oficina revisó y aprobó ${esReporte ? 'tu reporte' : 'tus documentos de'} "${datos.titulo}". Ya puedes ir a recolectar firma y sello.${extra}\n\n`
             + 'Después debes:\n1. Subir tus documentos firmados y sellados en el sistema en formato PDF (solo se acepta PDF).\n'
@@ -457,10 +468,12 @@ router.post('/entregas/:id/revision', async (req, res) => {
     }
 
     let mensaje = aprobado
-        ? (esReporte ? (nuevo === 'pendiente_firmas' ? 'Reporte aprobado; se avisó al estudiante que puede recolectar firma y sello' : 'Reporte aprobado')
+        ? (esTarjeta ? 'Tarjeta de Control aprobada; se avisó al estudiante que su Constancia de Terminación está en proceso'
+            : esReporte ? (nuevo === 'pendiente_firmas' ? 'Reporte aprobado; se avisó al estudiante que puede recolectar firma y sello' : 'Reporte aprobado')
             : nuevo === 'pendiente_firmas' && datos.manual ? 'Documentos aprobados; se avisó al estudiante que puede recolectar firma y sello'
             : nuevo === 'pendiente_firmas' ? 'Documentos aprobados; se pidió al estudiante subirlos firmados y sellados en PDF y entregarlos en la oficina'
             : esSolicitud ? 'Solicitud aprobada' : 'Documentos aprobados')
+        : esTarjeta ? 'Tarjeta de Control devuelta con observaciones'
         : `${nombreEntrega} ${esReporte ? 'devuelto' : 'devueltos'} con observaciones`;
     if (adicional) mensaje += `. Faltan ${adicional.horas_faltantes} horas: se asignó el "${adicional.titulo}"`;
     res.json({ success: true, message: mensaje, reporte_adicional: adicional });
@@ -480,7 +493,8 @@ router.get('/configuracion', async (req, res) => {
         periodo,
         programas: programas.rows,
         dependencias: dependencias.rows,
-        servicios: { correo: correoConfigurado(), cloudinary: storage.usaCloudinary() }
+        servicios: { correo: correoConfigurado(), cloudinary: storage.usaCloudinary() },
+        respaldo: { dia_maximo: respaldos.DIA_MAXIMO }
     });
 });
 
@@ -508,6 +522,17 @@ router.put('/configuracion', async (req, res) => {
     if (cambios.notificaciones_automaticas !== undefined) {
         cambios.notificaciones_automaticas = cambios.notificaciones_automaticas ? 'true' : 'false';
     }
+    if (cambios.respaldo_automatico !== undefined) {
+        cambios.respaldo_automatico = cambios.respaldo_automatico ? 'true' : 'false';
+    }
+    if (cambios.respaldo_dia !== undefined) {
+        const dia = parseInt(cambios.respaldo_dia, 10);
+        if (!(dia >= 1 && dia <= respaldos.DIA_MAXIMO)) {
+            return error(res, 400, `El día de la copia de seguridad debe estar entre 1 y ${respaldos.DIA_MAXIMO}`);
+        }
+        cambios.respaldo_dia = String(dia);
+    }
+    delete cambios.respaldo_ultimo;
     let horasNuevas = null;
     if (cambios.horas_requeridas !== undefined) {
         horasNuevas = parseInt(cambios.horas_requeridas, 10);
@@ -524,6 +549,32 @@ router.put('/configuracion', async (req, res) => {
         mensaje += `. Ahora los estudiantes deben acumular ${horasNuevas} horas (se actualizaron ${rowCount} estudiante(s))`;
     }
     res.json({ success: true, message: mensaje });
+});
+
+// Crea una copia de seguridad en el servidor (base de datos + documentos)
+router.post('/respaldo', async (req, res) => {
+    try {
+        const resultado = await respaldos.crearRespaldo({ motivo: 'manual' });
+        res.json({
+            success: true,
+            message: `Copia de seguridad creada: ${resultado.registros} registro(s) y ${resultado.archivos} archivo(s)`,
+            carpeta: resultado.carpeta
+        });
+    } catch (err) {
+        error(res, 500, 'No se pudo crear la copia de seguridad: ' + err.message);
+    }
+});
+
+// Descarga la copia de seguridad de la base de datos como un archivo JSON
+router.get('/respaldo/descargar', async (req, res) => {
+    try {
+        const { nombre, contenido } = await respaldos.respaldoDescargable();
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${nombre}"`);
+        res.send(contenido);
+    } catch (err) {
+        error(res, 500, 'No se pudo generar la copia de seguridad: ' + err.message);
+    }
 });
 
 router.put('/periodo', async (req, res) => {
@@ -550,7 +601,14 @@ router.put('/periodo', async (req, res) => {
     res.json({ success: true, message: 'Periodo guardado' });
 });
 
-const TIPOS_ACTIVIDAD = ['solicitud', 'reporte_bimestral', 'evento'];
+const TIPOS_ACTIVIDAD = ['solicitud', 'reporte_bimestral', 'evento', 'tarjeta_control'];
+
+// Un estudiante puede recibir su Tarjeta de Control cuando ya completó sus horas y su último reporte está aprobado
+async function elegibleParaTarjeta(estudiante) {
+    if (!estudiante || estudiante.estado !== 'Activo') return false;
+    const liberacion = expediente.estadoLiberacion(estudiante, await expediente.bimestresDe(estudiante));
+    return liberacion.horas_completas && liberacion.reportes_completos;
+}
 
 function leerEnlace(valor) {
     const enlace = texto(valor, 500);
@@ -605,9 +663,10 @@ router.post('/actividades', async (req, res) => {
     if (!TIPOS_ACTIVIDAD.includes(tipo)) return error(res, 400, 'Selecciona el tipo de actividad');
     if (!titulo || !esFecha(fecha)) return error(res, 400, 'Captura el título y la fecha de la actividad');
 
-    const manual = tipo === 'solicitud' && req.body.manual === true;
-    const documentos = tipo === 'solicitud' && !manual ? formatos.leerDocumentos(req.body.documentos) : [];
-    if (tipo === 'solicitud' && !manual && !documentos.length) {
+    const conFormatos = tipo === 'solicitud';
+    const manual = (conFormatos || tipo === 'tarjeta_control') && req.body.manual === true;
+    const documentos = conFormatos && !manual ? formatos.leerDocumentos(req.body.documentos) : [];
+    if (conFormatos && !manual && !documentos.length) {
         return error(res, 400, 'Selecciona al menos un documento para que lo llenen los estudiantes');
     }
 
@@ -625,6 +684,18 @@ router.post('/actividades', async (req, res) => {
             return error(res, 400, 'Selecciona un estudiante activo del periodo');
         }
         paraEstudiante = elegido;
+    }
+
+    // La Tarjeta de Control se asigna a un estudiante que ya completó horas y tiene su último reporte aprobado
+    if (tipo === 'tarjeta_control') {
+        if (!paraEstudiante) return error(res, 400, 'La Tarjeta de Control se asigna a un estudiante en específico');
+        if (!(await elegibleParaTarjeta(paraEstudiante))) {
+            return error(res, 409, `${paraEstudiante.nombre} aún no completa sus horas o tiene reportes pendientes de aprobar`);
+        }
+        const ya = await db.query(
+            `SELECT 1 FROM actividades WHERE tipo = 'tarjeta_control' AND periodo_id = $1 AND estudiante_id = $2 AND NOT oculta`,
+            [periodo.id, paraEstudiante.id]);
+        if (ya.rowCount) return error(res, 409, `${paraEstudiante.nombre} ya tiene asignada una Tarjeta de Control`);
     }
 
     let bimestre = null;
@@ -663,7 +734,11 @@ router.post('/actividades', async (req, res) => {
     );
     const lote = nuevoLote();
     const fechaTexto = fecha.split('-').reverse().join('/');
-    const instruccion = manual
+    const instruccion = tipo === 'tarjeta_control'
+        ? (manual
+            ? '\n\nIngresa al sistema en "Tarjeta de Control", descarga el formato, llénalo y súbelo en PDF para su revisión (solo se acepta PDF).'
+            : '\n\nIngresa al sistema en "Tarjeta de Control", revisa tus datos, complétala y envíala en línea para su revisión.')
+        : manual
         ? '\n\nIngresa al sistema en "Solicitud y Documentos", descarga los formatos, llénalos y súbelos en PDF para su revisión (solo se acepta PDF).'
         : tipo === 'reporte_bimestral'
         ? '\n\nIngresa al sistema en "Mis Reportes", descarga los formatos y sube tu reporte ya firmado y sellado en PDF para su revisión (solo se acepta PDF).'
@@ -1081,6 +1156,27 @@ router.get('/liberaciones', async (req, res) => {
          WHERE e.estado = 'Liberado' ORDER BY e.fecha_liberacion DESC, e.nombre`
     );
     res.json({ success: true, elegibles: elegibles.rows, liberados: liberados.rows });
+});
+
+// Estudiantes que ya pueden recibir su Tarjeta de Control: completaron horas, su último reporte está
+// aprobado y aún no tienen Tarjeta de Control asignada
+router.get('/tarjeta-elegibles', async (req, res) => {
+    const { rows } = await db.query(
+        `SELECT e.id, e.numero_control, e.nombre, e.carrera
+         FROM estudiantes e
+         WHERE e.estado = 'Activo' AND e.horas_acumuladas >= e.horas_requeridas
+           AND EXISTS (SELECT 1 FROM actividades a WHERE a.periodo_id = e.periodo_id AND a.tipo = 'reporte_bimestral' AND (a.estudiante_id IS NULL OR a.estudiante_id = e.id))
+           AND NOT EXISTS (
+               SELECT 1 FROM actividades a
+               LEFT JOIN entregas en ON en.actividad_id = a.id AND en.estudiante_id = e.id
+               WHERE a.periodo_id = e.periodo_id AND a.tipo = 'reporte_bimestral' AND (a.estudiante_id IS NULL OR a.estudiante_id = e.id)
+                 AND (en.id IS NULL OR en.estatus <> 'aprobado'))
+           AND NOT EXISTS (
+               SELECT 1 FROM actividades a WHERE a.tipo = 'tarjeta_control' AND a.periodo_id = e.periodo_id
+                 AND a.estudiante_id = e.id AND NOT a.oculta)
+         ORDER BY e.nombre`
+    );
+    res.json({ success: true, estudiantes: rows });
 });
 
 router.delete('/liberaciones/:id', async (req, res) => {

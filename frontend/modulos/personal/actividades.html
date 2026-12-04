@@ -28,7 +28,7 @@
             font-weight: 700;
         }
         .btn-volver-modulo {
-            background: #2e7d32;
+            background: #1a237e;
             color: white;
             padding: 10px 20px;
             border-radius: 10px;
@@ -57,7 +57,7 @@
             cursor: pointer;
         }
         .tipos label:has(input:checked) {
-            border-color: #2e7d32;
+            border-color: #1a237e;
             background: #f1f8f2;
         }
         .tipos strong {
@@ -197,7 +197,7 @@
         .selector-archivos:hover,
         .selector-archivos.arrastrando,
         .selector-archivos:focus-within {
-            border-color: #2e7d32;
+            border-color: #1a237e;
             background: #f1f8f2;
         }
         .selector-archivos input {
@@ -211,7 +211,7 @@
             border-radius: 10px;
             font-weight: 600;
             color: white;
-            background: #2e7d32;
+            background: #1a237e;
         }
         .selector-ayuda {
             font-size: 12px;
@@ -294,7 +294,13 @@
                         <input type="radio" name="tipo" value="reporte_bimestral">
                         <span><strong>Reporte bimestral</strong><small>Tú adjuntas los formatos; el estudiante sube su reporte ya firmado y sellado en PDF; la oficina lo revisa y lo aprueba</small></span>
                     </label>
+                    <label>
+                        <input type="radio" name="tipo" value="tarjeta_control">
+                        <span><strong>Tarjeta de control</strong><small>Tarjeta de Control de Servicio Social (002-06). Solo para quien ya completó sus horas y su último reporte está aprobado</small></span>
+                    </label>
                 </div>
+
+                <div class="ss-nota" id="aviso-tarjeta" style="display:none; margin-bottom:16px; background:#e8f5e9; border:1px solid #a5d6a7; color:#1a237e;"></div>
 
                 <div class="campos">
                     <div class="ss-campo">
@@ -315,14 +321,14 @@
                     </div>
                 </div>
 
-                <div class="modo-solicitud" id="bloque-modo" role="radiogroup" aria-label="Tipo de solicitud">
+                <div class="modo-solicitud" id="bloque-modo" role="radiogroup" aria-label="Modo">
                     <label>
                         <input type="radio" name="modo" value="linea" checked>
-                        <span><strong>Solicitud en línea</strong><small>El estudiante llena los datos y el sistema genera los documentos</small></span>
+                        <span><strong id="modo-linea-t">Solicitud en línea</strong><small id="modo-linea-d">El estudiante llena los datos y el sistema genera los documentos</small></span>
                     </label>
                     <label>
                         <input type="radio" name="modo" value="manual">
-                        <span><strong>Solicitud manual</strong><small>Tú adjuntas los documentos; el estudiante los llena y los sube en PDF</small></span>
+                        <span><strong id="modo-manual-t">Solicitud manual</strong><small id="modo-manual-d">Tú adjuntas los documentos; el estudiante los llena y los sube en PDF</small></span>
                     </label>
                 </div>
 
@@ -396,16 +402,31 @@
         const TIPOS = {
             solicitud: {  nombre: 'Solicitud', clase: 'revision' },
             reporte_bimestral: {  nombre: 'Reporte bimestral', clase: 'aprobado' },
-            evento: {  nombre: 'Evento', clase: 'inactivo' }
+            evento: {  nombre: 'Evento', clase: 'inactivo' },
+            tarjeta_control: {  nombre: 'Tarjeta de control', clase: 'revision' }
         };
         let catalogo = [];
         let bimestrales = null;
 
         function ajustarTipo() {
             const tipo = formulario.tipo.value;
-            const manual = (tipo === 'solicitud' && formulario.modo.value === 'manual') || tipo === 'reporte_bimestral';
-            document.getElementById('bloque-modo').hidden = tipo !== 'solicitud';
+            const esTarjeta = tipo === 'tarjeta_control';
+            const conModo = tipo === 'solicitud' || esTarjeta;
+            const manual = (conModo && formulario.modo.value === 'manual') || tipo === 'reporte_bimestral';
+            // Las etiquetas del modo cambian según el tipo
+            document.getElementById('modo-linea-t').textContent = esTarjeta ? 'Tarjeta en línea' : 'Solicitud en línea';
+            document.getElementById('modo-linea-d').textContent = esTarjeta ? 'El estudiante revisa sus datos y la envía en línea' : 'El estudiante llena los datos y el sistema genera los documentos';
+            document.getElementById('modo-manual-t').textContent = esTarjeta ? 'Tarjeta manual' : 'Solicitud manual';
+            document.getElementById('modo-manual-d').textContent = esTarjeta ? 'Tú adjuntas el formato; el estudiante lo llena y lo sube en PDF' : 'Tú adjuntas los documentos; el estudiante los llena y los sube en PDF';
+            document.getElementById('bloque-modo').hidden = !conModo;
             document.getElementById('bloque-documentos').hidden = tipo !== 'solicitud' || manual;
+            // La Tarjeta de control es siempre para un estudiante en específico
+            const para = document.getElementById('para');
+            para.querySelector('option[value="todos"]').disabled = esTarjeta;
+            if (esTarjeta && para.value === 'todos') { para.value = 'especifico'; document.getElementById('campo-estudiante').hidden = false; }
+            if (esTarjeta && !document.getElementById('titulo').value) document.getElementById('titulo').value = 'Tarjeta de Control de Servicio Social';
+            document.getElementById('aviso-tarjeta').style.display = esTarjeta ? 'block' : 'none';
+            if (esTarjeta) cargarElegibles();
             document.getElementById('etiqueta-descripcion').textContent = manual
                 ? 'Indicaciones para el estudiante' : 'Indicaciones para el estudiante (opcional)';
             document.getElementById('etiqueta-archivos').textContent = manual
@@ -622,6 +643,32 @@
         });
         buscador.addEventListener('blur', () => setTimeout(cerrarCoincidencias, 100));
 
+        let elegiblesCargados = false;
+        async function cargarElegibles() {
+            if (elegiblesCargados) return;
+            elegiblesCargados = true;
+            const caja = document.getElementById('aviso-tarjeta');
+            try {
+                const { estudiantes } = await SS.api('/admin/tarjeta-elegibles');
+                if (!estudiantes.length) {
+                    caja.innerHTML = 'Por ahora ningún estudiante cumple los requisitos (completar horas y tener su último reporte aprobado) para recibir su Tarjeta de Control.';
+                    return;
+                }
+                caja.innerHTML = '<strong>Estudiantes que ya pueden recibir su Tarjeta de Control:</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">'
+                    + estudiantes.map((e) => `<button type="button" class="ss-boton gris" data-elegible='${JSON.stringify({ id: e.id, nombre: e.nombre, numero_control: e.numero_control })}'>${SS.esc(e.nombre)} (${SS.esc(e.numero_control)})</button>`).join('')
+                    + '</div>';
+                caja.querySelectorAll('[data-elegible]').forEach((b) => b.addEventListener('click', () => {
+                    document.getElementById('para').value = 'especifico';
+                    document.getElementById('campo-estudiante').hidden = false;
+                    elegirEstudiante(JSON.parse(b.dataset.elegible));
+                    document.getElementById('titulo').value = 'Tarjeta de Control de Servicio Social';
+                    document.getElementById('form-actividad').scrollIntoView({ behavior: 'smooth' });
+                }));
+            } catch (error) {
+                caja.innerHTML = SS.esc(error.message);
+            }
+        }
+
         formulario.addEventListener('submit', async (evento) => {
             evento.preventDefault();
             if (document.getElementById('para').value === 'especifico' && !elegido.value) {
@@ -636,7 +683,7 @@
                     method: 'POST',
                     body: {
                         tipo: formulario.tipo.value,
-                        manual: formulario.tipo.value === 'solicitud' && formulario.modo.value === 'manual',
+                        manual: ['solicitud', 'tarjeta_control'].includes(formulario.tipo.value) && formulario.modo.value === 'manual',
                         titulo: document.getElementById('titulo').value,
                         bimestre: document.getElementById('campo-bimestre').hidden ? undefined : document.getElementById('numero-bimestre').value,
                         fecha_limite: document.getElementById('fecha').value,
